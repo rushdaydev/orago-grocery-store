@@ -20,7 +20,7 @@ import { cn } from '@/lib/utils';
 import { useGetSavedProduct } from '@/query/save';
 
 type UserCartSidebarProps = {
-  userId: number | undefined;
+  userId: string | undefined;
 };
 
 const WishlistSidebar = ({ userId }: UserCartSidebarProps) => {

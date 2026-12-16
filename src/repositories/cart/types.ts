@@ -1,12 +1,10 @@
-// eslint-disable-next-line import-alias/import-alias
-import { Product } from '../products/types';
+import { Product } from '@/repositories/products/types';
 
 export type CartPayload = {
   quantity: number;
   amount: number;
   productId: number;
-  userId: number;
-  users_permissions_user?: number;
+  userId: string;
 };
 
 export type UpdateCartPayload = {
@@ -31,23 +29,19 @@ export type CartItem = {
   attributes: {
     quantity: number;
     amount: number;
-    userId: number;
+    userId: string;
     productId: number;
-    product: {
-      data: {
-        id: number;
-        attributes: {
-          name: string;
-        };
-      };
-    };
   };
 };
 
-export type GetCartItemsResponse = {
-  data: CartItems[];
-};
-
-export type FindCartItemResponse = {
-  data: CartItem[];
+export type CartItemSummary = {
+  id: number;
+  name: string;
+  slug: string;
+  quantity: number;
+  amount: number;
+  product: number;
+  sellingPrice: number;
+  actualPrice: number;
+  image: string;
 };

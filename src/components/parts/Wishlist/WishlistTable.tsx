@@ -1,6 +1,5 @@
 'use client';
 import Image from 'next/image';
-import { useSession } from 'next-auth/react';
 import { PiHandbag } from 'react-icons/pi';
 
 import CartButton from '@/components/parts/CartButton';
@@ -14,15 +13,16 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { useAuth } from '@/context/useAuth';
 import formatCurrency from '@/lib/currencyFormat';
 import { useGetSavedProduct } from '@/query/save';
 
 import RemoveWishlistButton from './RemoveWishlistButton';
 
 const WishlistTable = () => {
-  const { data: session } = useSession();
+  const { user } = useAuth();
 
-  const userId = session?.user?.id;
+  const userId = user?.id;
 
   const { data: savedProducts } = useGetSavedProduct(userId);
 
@@ -87,12 +87,7 @@ const WishlistTable = () => {
               <TableCell>
                 <div className="flex justify-end items-center gap-5">
                   <CartButton
-                    product={{
-                      id: item.product.id,
-                      attributes: {
-                        ...item.product,
-                      },
-                    }}
+                    product={item.product.fullProduct}
                     size="icon"
                     className="w-8 h-8"
                   >

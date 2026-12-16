@@ -9,10 +9,9 @@ import MobileSidebar from './Sidebar/MobileSidebar/MobileSidebar';
 import UserSidebar from './Sidebar/UserSidebar/UserSidebar';
 
 export type UserAccountProps = {
-  id: number;
+  id: string;
   name: string;
   email: string;
-  jwt: string;
 };
 
 const MainNavigation = ({ user }: { user: UserAccountProps | undefined }) => {

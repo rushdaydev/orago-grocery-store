@@ -10,6 +10,7 @@ import { useForm } from 'react-hook-form';
 import { RiLoader5Fill } from 'react-icons/ri';
 import { z } from 'zod';
 
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -28,17 +29,25 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { useToast } from '@/components/ui/use-toast';
 import { useSnapPay } from '@/hooks/useSnapPay';
+import { isMidtransConfigured } from '@/lib/constants/midtrans';
 import { ORDER_STATUS } from '@/lib/constants/orders';
 import formatCurrency from '@/lib/currencyFormat';
 import { shippingInformationValidation } from '@/lib/validation';
 import { useGetCartItems } from '@/query/cart';
 import { useGetUserInformation } from '@/query/user';
 import { createOrder, updateOrder } from '@/repositories/order';
+import { CheckoutMode } from '@/repositories/order/type';
 import { SuccessPaymentResponse } from '@/types/midtrans';
 
 const CheckoutComponent = () => {
   const [checked, setChecked] = useState(false);
+  const [checkoutMode, setCheckoutMode] = useState<CheckoutMode>(
+    isMidtransConfigured ? 'midtrans_sandbox' : 'simulated'
+  );
+
+  const { toast } = useToast();
 
   const { snapPay } = useSnapPay();
 
@@ -72,18 +81,42 @@ const CheckoutComponent = () => {
 
   const createOrderMutation = useMutation({
     mutationFn: createOrder,
-    onSuccess: ({ token, orderId }) => {
+    onSuccess: ({ token, orderId, mode }) => {
+      queryClient.invalidateQueries({
+        queryKey: ['cart-items'],
+      });
+
+      queryClient.invalidateQueries({
+        queryKey: ['orders'],
+      });
+
+      form.reset();
+
+      if (mode === 'simulated') {
+        toast({
+          title: 'Order Confirmed (Simulated)',
+          description: `Order #${orderId} marked as paid in Simulated Demo Mode.`,
+        });
+        router.replace(
+          `/shopping-cart/checkout/complete?order_id=${orderId}&mode=simulated`
+        );
+        return;
+      }
+
       snapPay(token, {
         onSuccess: async (result: SuccessPaymentResponse) => {
           const payload = {
-            orderId: +result.order_id,
+            orderId: Number(result.order_id) || orderId,
             status: ORDER_STATUS.PAID,
             paymentMethod: result.payment_type,
           };
 
           await updateOrder(payload);
 
-          router.replace(result.finish_redirect_url);
+          router.replace(
+            result.finish_redirect_url ||
+              `/shopping-cart/checkout/complete?order_id=${orderId}`
+          );
         },
         onClose: () => {
           router.replace(
@@ -91,13 +124,12 @@ const CheckoutComponent = () => {
           );
         },
       });
-
-      queryClient.invalidateQueries({
-        queryKey: ['cart-items'],
-      });
-
-      queryClient.invalidateQueries({
-        queryKey: ['orders'],
+    },
+    onError: (error: Error) => {
+      toast({
+        title: 'Checkout Failed',
+        description: error.message || 'Unable to create order.',
+        variant: 'destructive',
       });
     },
   });
@@ -109,7 +141,8 @@ const CheckoutComponent = () => {
       if (!userId) return;
 
       const payload = {
-        userId: +userId,
+        userId,
+        checkoutMode,
         ...data,
         totalOrderAmount: totalPrice,
         orderItemList:
@@ -126,11 +159,9 @@ const CheckoutComponent = () => {
       };
 
       createOrderMutation.mutate(payload);
-
-      form.reset();
     },
 
-    [cartItems, totalPrice, createOrderMutation]
+    [cartItems, totalPrice, checkoutMode, userId, createOrderMutation]
   );
 
   const existingAddress = () => {
@@ -376,11 +407,83 @@ const CheckoutComponent = () => {
                     {formatCurrency(totalPrice || 0)}
                   </span>
                 </div>
+
+                <div className="pt-4 space-y-3">
+                  <h2 className="text-sm font-semibold text-gray-700">
+                    Payment Method
+                  </h2>
+
+                  <label
+                    className={`flex flex-col gap-1 p-3 rounded-lg border cursor-pointer transition-colors ${
+                      checkoutMode === 'simulated'
+                        ? 'border-primary bg-primary/5'
+                        : 'border-gray-200'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="flex items-center gap-2 text-sm font-medium">
+                        <input
+                          type="radio"
+                          name="checkoutMode"
+                          value="simulated"
+                          checked={checkoutMode === 'simulated'}
+                          onChange={() => setCheckoutMode('simulated')}
+                          className="accent-primary"
+                        />
+                        Simulated Instant Checkout
+                      </span>
+                      <Badge variant="secondary" className="text-[10px]">
+                        Demo
+                      </Badge>
+                    </div>
+                    <p className="text-xs text-gray-500 pl-5">
+                      Simulated Demo Mode — No real charge. Immediately marks
+                      your order as paid.
+                    </p>
+                  </label>
+
+                  <label
+                    className={`flex flex-col gap-1 p-3 rounded-lg border transition-colors ${
+                      !isMidtransConfigured
+                        ? 'border-gray-200 bg-gray-50 opacity-60 cursor-not-allowed'
+                        : checkoutMode === 'midtrans_sandbox'
+                        ? 'border-primary bg-primary/5 cursor-pointer'
+                        : 'border-gray-200 cursor-pointer'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="flex items-center gap-2 text-sm font-medium">
+                        <input
+                          type="radio"
+                          name="checkoutMode"
+                          value="midtrans_sandbox"
+                          disabled={!isMidtransConfigured}
+                          checked={checkoutMode === 'midtrans_sandbox'}
+                          onChange={() => setCheckoutMode('midtrans_sandbox')}
+                          className="accent-primary"
+                        />
+                        Midtrans Sandbox
+                      </span>
+                      <Badge variant="outline" className="text-[10px]">
+                        Snap
+                      </Badge>
+                    </div>
+                    <p className="text-xs text-gray-500 pl-5">
+                      {isMidtransConfigured
+                        ? 'Test virtual account, QRIS, or card via Midtrans Sandbox.'
+                        : 'Midtrans Sandbox key not configured in this environment.'}
+                    </p>
+                  </label>
+                </div>
               </CardContent>
               <CardFooter className="flex flex-col gap-5">
                 <Button
                   className="w-full rounded-full"
-                  disabled={isCreatingOrder || !form.formState.isValid}
+                  disabled={
+                    isCreatingOrder ||
+                    !form.formState.isValid ||
+                    !cartItems?.length
+                  }
                   type="submit"
                 >
                   {isCreatingOrder ? (

@@ -2,7 +2,6 @@
 import { FC, useEffect } from 'react';
 
 import { useRouter } from 'next/navigation';
-import { useSession } from 'next-auth/react';
 import { RiLoader5Fill } from 'react-icons/ri';
 
 import { Link } from '@/components/parts/Link';
@@ -17,8 +16,13 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { useAuth } from '@/context/useAuth';
 import { useSnapPay } from '@/hooks/useSnapPay';
-import { clientKey, snapUrl } from '@/lib/constants/midtrans';
+import {
+  clientKey,
+  isMidtransConfigured,
+  snapUrl,
+} from '@/lib/constants/midtrans';
 import { ORDER_STATUS } from '@/lib/constants/orders';
 import formatCurrency from '@/lib/currencyFormat';
 import { formatDate } from '@/lib/formatDate';
@@ -40,14 +44,14 @@ const OrderHistoryTable: FC<OrderHistoryTableProps> = ({
   pageSize,
   pagination = true,
 }) => {
-  const { data: session } = useSession();
+  const { user } = useAuth();
 
   const { snapPay } = useSnapPay();
 
   const router = useRouter();
 
   const { data: ordersResponse, isPending: isloadingOrders } = useGetOrders(
-    session?.user?.id,
+    user?.id,
     currentPage,
     pageSize
   );
@@ -60,16 +64,20 @@ const OrderHistoryTable: FC<OrderHistoryTableProps> = ({
   const orders = ordersResponse?.data;
 
   useEffect(() => {
+    if (!isMidtransConfigured) return;
+
     const script = document.createElement('script');
 
-    script.src = snapUrl || '';
-    script.setAttribute('data-client-key', clientKey || '');
+    script.src = snapUrl;
+    script.setAttribute('data-client-key', clientKey);
     script.async = true;
 
     document.body.appendChild(script);
 
     return () => {
-      document.body.removeChild(script);
+      if (document.body.contains(script)) {
+        document.body.removeChild(script);
+      }
     };
   }, []);
 
@@ -154,11 +162,12 @@ const OrderHistoryTable: FC<OrderHistoryTableProps> = ({
                 </TableCell>
                 <TableCell className="text-center">
                   <span>
-                    {order.attributes.paymentStatus === 'UNPAID' ? (
+                    {order.attributes.paymentStatus === 'UNPAID' &&
+                    order.attributes.payment.data?.attributes.token ? (
                       <Button
                         onClick={() =>
                           handleSnapPay(
-                            order.attributes.payment.data.attributes.token,
+                            order.attributes.payment.data!.attributes.token,
                             order.id
                           )
                         }

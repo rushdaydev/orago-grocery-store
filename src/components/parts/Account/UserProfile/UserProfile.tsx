@@ -1,14 +1,11 @@
 'use client';
-import { useSession } from 'next-auth/react';
-
 import { Link } from '@/components/parts/Link';
 import UserAvatar from '@/components/parts/UserAvatar';
 import { Card, CardContent } from '@/components/ui/card';
+import { useAuth } from '@/context/useAuth';
 
 const UserProfile = () => {
-  const { data: session } = useSession();
-
-  const user = session?.user;
+  const { user } = useAuth();
 
   return (
     <Card>

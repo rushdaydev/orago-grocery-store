@@ -24,7 +24,7 @@ import { cn } from '@/lib/utils';
 import { useGetCartItems } from '@/query/cart';
 
 type UserCartSidebarProps = {
-  userId: number | undefined;
+  userId: string | undefined;
 };
 
 const ShoppingCartSidebar = ({ userId }: UserCartSidebarProps) => {

@@ -3,11 +3,11 @@ import { useCallback } from 'react';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
-import { useSession } from 'next-auth/react';
 import { RiLoader5Fill } from 'react-icons/ri';
 
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/components/ui/use-toast';
+import { useAuth } from '@/context/useAuth';
 import { cn } from '@/lib/utils';
 import { addToCart } from '@/repositories/cart';
 import { Product } from '@/repositories/products/types';
@@ -29,9 +29,7 @@ const CartButton = ({
 
   quantity = 1,
 }: CartButtonProps) => {
-  const { data: session } = useSession();
-
-  const { user } = session || {};
+  const { user } = useAuth();
 
   const router = useRouter();
 
