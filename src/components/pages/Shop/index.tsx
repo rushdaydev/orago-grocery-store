@@ -22,14 +22,14 @@ const SortRating = dynamic(
 );
 const Pagination = dynamic(() => import('@/components/parts/Pagination'));
 import ProductList from '@/components/parts/Product/ProductList';
-import { useProducts } from '@/context/useProducts';
+import { ProductsProvider, useProducts } from '@/context/useProducts';
 import { combineSearchParams, removeSearchParams } from '@/lib/url';
 
 type ProductsCategoryProps = {
   slug?: string;
 };
 
-const Shop = ({ slug }: ProductsCategoryProps) => {
+const ShopContent = ({ slug }: ProductsCategoryProps) => {
   const { products, isLoading, setFilter, page, pageCount } = useProducts();
 
   const searchParams = useSearchParams();
@@ -118,6 +118,14 @@ const Shop = ({ slug }: ProductsCategoryProps) => {
         />
       </section>
     </div>
+  );
+};
+
+const Shop = ({ slug }: ProductsCategoryProps) => {
+  return (
+    <ProductsProvider>
+      <ShopContent slug={slug} />
+    </ProductsProvider>
   );
 };
 

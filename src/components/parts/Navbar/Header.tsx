@@ -1,39 +1,10 @@
 import { PiMapPinLight, PiPhoneCallLight } from 'react-icons/pi';
 
-import { Link } from '@/components/parts/Link';
-import { createSupabaseServerClient } from '@/lib/supabase/server';
-
-import MainNavigation, { UserAccountProps } from './MainNavigation';
+import HeaderAuthLinks from './HeaderAuthLinks';
+import MainNavigation from './MainNavigation';
 import { NavigationDesktopMenu } from './NavigationDesktopMenu';
 
-const Header = async () => {
-  const supabase = createSupabaseServerClient();
-  const {
-    data: { user: authUser },
-  } = await supabase.auth.getUser();
-
-  let user: UserAccountProps | undefined;
-
-  if (authUser) {
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('full_name')
-      .eq('id', authUser.id)
-      .maybeSingle();
-
-    user = {
-      id: authUser.id,
-      name:
-        profile?.full_name ||
-        (typeof authUser.user_metadata?.full_name === 'string'
-          ? authUser.user_metadata.full_name
-          : '') ||
-        authUser.email ||
-        '',
-      email: authUser.email ?? '',
-    };
-  }
-
+const Header = () => {
   return (
     <header className="flex flex-col sticky top-0 z-50 lg:static">
       <div className="hidden lg:block border-b-[1px]">
@@ -46,21 +17,11 @@ const Header = async () => {
             </span>
           </div>
 
-          {!user && (
-            <div className="text-sm text-gray-500 divide-x-2">
-              <Link href="/login" className="pr-2 hover:text-primary">
-                Login
-              </Link>
-
-              <Link href="/register" className="pl-2 hover:text-primary">
-                Register
-              </Link>
-            </div>
-          )}
+          <HeaderAuthLinks />
         </div>
       </div>
 
-      <MainNavigation user={user} />
+      <MainNavigation />
 
       <div className="hidden lg:block bg-gray-800">
         <div className="flex container justify-between items-center">

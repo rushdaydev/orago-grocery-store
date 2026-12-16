@@ -4,17 +4,14 @@ import Searchbar from '@/components/parts/LiveSearch/Searchbar';
 import LogoCompany from '@/components/parts/LogoCompany';
 import ShoppingCartSidebar from '@/components/parts/ShoppingCart/ShoppingCartSidebar';
 import WishlistSidebar from '@/components/parts/Wishlist/WishlistSidebar';
+import { useAuth } from '@/context/useAuth';
 
 import MobileSidebar from './Sidebar/MobileSidebar/MobileSidebar';
 import UserSidebar from './Sidebar/UserSidebar/UserSidebar';
 
-export type UserAccountProps = {
-  id: string;
-  name: string;
-  email: string;
-};
+const MainNavigation = () => {
+  const { user } = useAuth();
 
-const MainNavigation = ({ user }: { user: UserAccountProps | undefined }) => {
   return (
     <div className="flex justify-between items-center container py-4 bg-background">
       <MobileSidebar />
