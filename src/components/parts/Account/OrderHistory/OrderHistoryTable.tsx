@@ -18,7 +18,11 @@ import {
 } from '@/components/ui/table';
 import { useAuth } from '@/context/useAuth';
 import { useSnapPay } from '@/hooks/useSnapPay';
-import { clientKey, snapUrl } from '@/lib/constants/midtrans';
+import {
+  clientKey,
+  isMidtransConfigured,
+  snapUrl,
+} from '@/lib/constants/midtrans';
 import { ORDER_STATUS } from '@/lib/constants/orders';
 import formatCurrency from '@/lib/currencyFormat';
 import { formatDate } from '@/lib/formatDate';
@@ -60,16 +64,20 @@ const OrderHistoryTable: FC<OrderHistoryTableProps> = ({
   const orders = ordersResponse?.data;
 
   useEffect(() => {
+    if (!isMidtransConfigured) return;
+
     const script = document.createElement('script');
 
-    script.src = snapUrl || '';
-    script.setAttribute('data-client-key', clientKey || '');
+    script.src = snapUrl;
+    script.setAttribute('data-client-key', clientKey);
     script.async = true;
 
     document.body.appendChild(script);
 
     return () => {
-      document.body.removeChild(script);
+      if (document.body.contains(script)) {
+        document.body.removeChild(script);
+      }
     };
   }, []);
 
