@@ -97,8 +97,7 @@ export const AuthProvider = ({ children }: React.PropsWithChildren) => {
     let isMounted = true;
     const supabase = createSupabaseBrowserClient();
 
-    refreshSession();
-
+    // Rely on onAuthStateChange (fires INITIAL_SESSION immediately) to avoid duplicate profile fetches.
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange(async (_event, session) => {
@@ -113,7 +112,7 @@ export const AuthProvider = ({ children }: React.PropsWithChildren) => {
       isMounted = false;
       subscription.unsubscribe();
     };
-  }, [refreshSession]);
+  }, []);
 
   return (
     <AuthContext.Provider

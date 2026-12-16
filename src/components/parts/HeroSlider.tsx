@@ -73,7 +73,8 @@ const HeroSlider = ({ sliderList }: SliderProps) => {
                           src={slider.attributes.image.data.attributes.url}
                           width={300}
                           height={300}
-                          loading="lazy"
+                          priority={index === 0}
+                          loading={index === 0 ? undefined : 'lazy'}
                           alt={slider.attributes.campaignName}
                         />
                       </div>

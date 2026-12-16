@@ -1,6 +1,7 @@
 import dynamic from 'next/dynamic';
 
-const Header = dynamic(() => import('@/components/parts/Navbar/Header'));
+import Header from '@/components/parts/Navbar/Header';
+
 const BreadcrumbPath = dynamic(
   () => import('@/components/parts/BreadcrumbPath')
 );

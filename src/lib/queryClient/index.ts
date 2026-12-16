@@ -18,7 +18,8 @@ export const queryClientConfig = {
 
         toast({
           title: 'Error',
-          description: error.error.message,
+          description:
+            error?.message || error?.error?.message || 'Something went wrong',
           variant: 'destructive',
         });
       },

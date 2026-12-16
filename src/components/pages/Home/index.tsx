@@ -1,5 +1,15 @@
 import dynamic from 'next/dynamic';
 
+import Feature from '@/components/parts/Feature/Feature';
+import HeroSlider from '@/components/parts/HeroSlider';
+import { getCategories } from '@/repositories/categories';
+import {
+  getBestRatingProducts,
+  getBestSellerProducts,
+  getHotDealsProducts,
+} from '@/repositories/products';
+import { getSlider } from '@/repositories/slider';
+
 const Banner = dynamic(() => import('@/components/parts/Banner'));
 const Branding = dynamic(() => import('@/components/parts/Branding'));
 const TopCategoryList = dynamic(
@@ -9,8 +19,6 @@ const CtaPromo = dynamic(() => import('@/components/parts/CtaPromo'));
 const CompanyFeature = dynamic(
   () => import('@/components/parts/Feature/CompanyFeature')
 );
-const Feature = dynamic(() => import('@/components/parts/Feature/Feature'));
-const HeroSlider = dynamic(() => import('@/components/parts/HeroSlider'));
 const PartnershipCompany = dynamic(
   () => import('@/components/parts/PartnershipCompany/PartnershipCompany')
 );
@@ -23,13 +31,6 @@ const HighlightProduct = dynamic(
 const Testimonial = dynamic(
   () => import('@/components/parts/Testimonial/Testimonial')
 );
-import { getCategories } from '@/repositories/categories';
-import {
-  getBestRatingProducts,
-  getBestSellerProducts,
-  getHotDealsProducts,
-} from '@/repositories/products';
-import { getSlider } from '@/repositories/slider';
 
 const campaignData = [
   {
