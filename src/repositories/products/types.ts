@@ -1,10 +1,25 @@
-import { BlocksContent } from '@strapi/blocks-react-renderer';
-
 import { Categories } from '@/repositories/categories/types';
 import { Ratings } from '@/repositories/review/types';
 import { ProductImage } from '@/types/image';
 import { Meta } from '@/types/pagination';
 import { SuccessResponseData } from '@/types/response';
+
+export type RichTextChild = {
+  type?: string;
+  text?: string;
+  bold?: boolean;
+  italic?: boolean;
+  underline?: boolean;
+  code?: boolean;
+  children?: RichTextChild[];
+};
+
+export type RichTextBlock = {
+  type: string;
+  level?: number;
+  format?: 'ordered' | 'unordered';
+  children?: RichTextChild[];
+};
 
 export type Product = {
   id: number;
@@ -23,7 +38,7 @@ export type Product = {
     image: ProductImage;
     type: string;
     color: string;
-    additionalDescription: BlocksContent;
+    additionalDescription: RichTextBlock[];
     categories: {
       data: Categories[];
     };

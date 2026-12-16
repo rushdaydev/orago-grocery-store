@@ -109,7 +109,7 @@ const CheckoutComponent = () => {
       if (!userId) return;
 
       const payload = {
-        userId: +userId,
+        userId,
         ...data,
         totalOrderAmount: totalPrice,
         orderItemList:

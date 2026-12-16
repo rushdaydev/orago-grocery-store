@@ -2,9 +2,7 @@
 import { useCallback } from 'react';
 
 import { useQueryClient } from '@tanstack/react-query';
-import { deleteCookie } from 'cookies-next';
 import { useRouter } from 'next/navigation';
-import { signOut, useSession } from 'next-auth/react';
 import { IoMdExit } from 'react-icons/io';
 import { LuUser } from 'react-icons/lu';
 
@@ -18,7 +16,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet';
-import { ACCESS_TOKEN_KEY } from '@/lib/constants/storageKey';
+import { useAuth } from '@/context/useAuth';
 import { cn } from '@/lib/utils';
 
 import AuthForm from './AuthForm';
@@ -29,20 +27,14 @@ type UserMenuSideBarProps = {
 };
 
 const UserSidebar = ({ className }: UserMenuSideBarProps) => {
-  const { data } = useSession();
-
-  const { user } = data || {};
+  const { user, signOut } = useAuth();
 
   const router = useRouter();
 
   const queryClient = useQueryClient();
 
   const handleSignOut = useCallback(async () => {
-    await signOut({
-      redirect: false,
-    });
-
-    deleteCookie(ACCESS_TOKEN_KEY);
+    await signOut();
 
     router.refresh();
 
@@ -50,7 +42,7 @@ const UserSidebar = ({ className }: UserMenuSideBarProps) => {
     queryClient.removeQueries({
       queryKey: ['saved-product'],
     });
-  }, [router, queryClient]);
+  }, [signOut, router, queryClient]);
 
   return (
     <Sheet>

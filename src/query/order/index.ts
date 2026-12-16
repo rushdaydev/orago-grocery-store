@@ -3,7 +3,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { getOrderDetails, getOrders } from '@/repositories/order';
 
 export const getOrdersKey = (
-  userId: number | undefined,
+  userId: string | undefined,
   page: number,
   pageSize: number | undefined
 ) => ['orders', { userId }, { page }, { pageSize }];
@@ -14,7 +14,7 @@ export const getOrderDetailsKey = (orderId: number) => [
 ];
 
 export const useGetOrders = (
-  userId: number | undefined,
+  userId: string | undefined,
   page: number,
   pageSize: number | undefined
 ) => {

@@ -1,16 +1,38 @@
-import { getServerSession } from 'next-auth';
 import { PiMapPinLight, PiPhoneCallLight } from 'react-icons/pi';
 
-import { options } from '@/app/api/auth/[...nextauth]/options';
 import { Link } from '@/components/parts/Link';
+import { createSupabaseServerClient } from '@/lib/supabase/server';
 
-import MainNavigation from './MainNavigation';
+import MainNavigation, { UserAccountProps } from './MainNavigation';
 import { NavigationDesktopMenu } from './NavigationDesktopMenu';
 
 const Header = async () => {
-  const session = await getServerSession(options);
+  const supabase = createSupabaseServerClient();
+  const {
+    data: { user: authUser },
+  } = await supabase.auth.getUser();
 
-  const { user } = session || {};
+  let user: UserAccountProps | undefined;
+
+  if (authUser) {
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('full_name')
+      .eq('id', authUser.id)
+      .maybeSingle();
+
+    user = {
+      id: authUser.id,
+      name:
+        profile?.full_name ||
+        (typeof authUser.user_metadata?.full_name === 'string'
+          ? authUser.user_metadata.full_name
+          : '') ||
+        authUser.email ||
+        '',
+      email: authUser.email ?? '',
+    };
+  }
 
   return (
     <header className="flex flex-col sticky top-0 z-50 lg:static">

@@ -1,5 +1,4 @@
-// eslint-disable-next-line import-alias/import-alias
-import { User } from '../auth/types';
+import { User } from '@/repositories/auth/types';
 
 export type Address = {
   id: number;
@@ -16,16 +15,21 @@ export type Address = {
 export type successGetUserInfoResponse = User & {
   fullName: string;
   phone: string;
-  address: Address;
+  address: Address | undefined;
 };
 
 export type UpdateUserInformationPayload = {
-  id: number;
+  id: string;
   fullName: string;
   phone: string;
 };
 
 export type UpdateUserAvatarPayload = {
-  id: number;
+  id: string;
   image: string;
+};
+
+export type UploadUserAvatarPayload = {
+  id: string;
+  file: File;
 };

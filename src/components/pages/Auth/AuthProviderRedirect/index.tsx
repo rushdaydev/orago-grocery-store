@@ -1,14 +1,10 @@
 'use client';
 import { FC, useEffect, useState } from 'react';
 
-import { useMutation } from '@tanstack/react-query';
-import { useRouter, useSearchParams } from 'next/navigation';
-import { signIn } from 'next-auth/react';
+import { useRouter } from 'next/navigation';
 import { RiLoader5Fill } from 'react-icons/ri';
 
-import { useToast } from '@/components/ui/use-toast';
-import { setAccessToken } from '@/lib/cookies';
-import { providerSignIn } from '@/repositories/auth';
+import { createSupabaseBrowserClient } from '@/lib/supabase/client';
 
 import CountDownView from './CountdownView';
 
@@ -16,62 +12,46 @@ type AuthProviderRedirectProps = {
   provider: string;
 };
 
-const AuthProviderRedirect: FC<AuthProviderRedirectProps> = ({ provider }) => {
-  const [text, setText] = useState('Loading...');
-
-  const params = useSearchParams();
+const AuthProviderRedirect: FC<AuthProviderRedirectProps> = () => {
+  const [status, setStatus] = useState<'loading' | 'success' | 'error'>(
+    'loading'
+  );
+  const [text, setText] = useState('Checking authentication status...');
 
   const router = useRouter();
 
-  const { toast } = useToast();
-
-  const providerSignInMutation = useMutation({
-    mutationFn: () => providerSignIn({ provider, id_token: params.toString() }),
-    onSuccess: async (data) => {
-      setText(
-        'You have been successfully logged in. You will be redirected in a few seconds...'
-      );
-
-      const { user, jwt: accessToken } = data;
-
-      setAccessToken(accessToken);
-      await signIn('credentials', {
-        redirect: false,
-        id: user.id,
-        name: user.username,
-        email: user.email,
-        picture: user.image,
-        jwt: accessToken,
-        provider: user.provider,
-      });
-    },
-    onError: (error: any) => {
-      setText('An error occurred while logging in. Please try again.');
-
-      toast({
-        title: 'Error',
-        description: error.error.message,
-        variant: 'destructive',
-      });
-    },
-  });
-
   useEffect(() => {
-    providerSignInMutation.mutate();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    const checkSession = async () => {
+      const supabase = createSupabaseBrowserClient();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+
+      if (user) {
+        setText(
+          'You have been successfully logged in. You will be redirected in a few seconds...'
+        );
+        setStatus('success');
+      } else {
+        setText('Please sign in to continue.');
+        setStatus('error');
+      }
+    };
+
+    checkSession();
   }, []);
 
   return (
     <div className="container flex flex-col justify-center items-center w-full">
-      {providerSignInMutation.isPending && (
+      {status === 'loading' && (
         <RiLoader5Fill className="w-16 h-16 animate-spin text-primary" />
       )}
 
-      {providerSignInMutation.isSuccess && (
+      {status === 'success' && (
         <CountDownView message={text} onEnd={() => router.push('/')} />
       )}
 
-      {providerSignInMutation.isError && (
+      {status === 'error' && (
         <CountDownView message={text} onEnd={() => router.push('/login')} />
       )}
     </div>

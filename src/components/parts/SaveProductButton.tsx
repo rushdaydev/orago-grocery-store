@@ -4,11 +4,11 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
-import { useSession } from 'next-auth/react';
 import { IoMdHeartEmpty, IoMdHeart } from 'react-icons/io';
 
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/components/ui/use-toast';
+import { useAuth } from '@/context/useAuth';
 import { useGetSavedProduct, useRemoveSavedProduct } from '@/query/save';
 import { Product } from '@/repositories/products/types';
 import { saveProduct } from '@/repositories/save';
@@ -21,9 +21,7 @@ type SaveProductButtonProps = {
 const SaveProductButton = ({ product, variant }: SaveProductButtonProps) => {
   const [isSaved, setIsSaved] = useState(false);
 
-  const { data: session } = useSession();
-
-  const { user } = session || {};
+  const { user } = useAuth();
 
   const { toast } = useToast();
 

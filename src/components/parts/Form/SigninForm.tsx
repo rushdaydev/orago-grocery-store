@@ -4,7 +4,6 @@ import { useCallback } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
-import { signIn } from 'next-auth/react';
 import { useForm } from 'react-hook-form';
 import { RiLoader5Fill } from 'react-icons/ri';
 import { z } from 'zod';
@@ -23,7 +22,7 @@ import { Input } from '@/components/ui/input';
 import { PasswordInput } from '@/components/ui/password-input';
 import { Separator } from '@/components/ui/separator';
 import { useToast } from '@/components/ui/use-toast';
-import { setAccessToken } from '@/lib/cookies';
+import { useAuth } from '@/context/useAuth';
 import { signInValidation } from '@/lib/validation';
 import { login } from '@/repositories/auth';
 
@@ -37,6 +36,8 @@ const SigninForm = ({ buttonVariant, rounded }: AuthFormProps) => {
 
   const queryClient = useQueryClient();
 
+  const { refreshSession } = useAuth();
+
   const form = useForm<z.infer<typeof signInValidation>>({
     resolver: zodResolver(signInValidation),
     defaultValues: {
@@ -47,33 +48,13 @@ const SigninForm = ({ buttonVariant, rounded }: AuthFormProps) => {
 
   const loginMutation = useMutation({
     mutationFn: login,
-    onSuccess: async (data) => {
-      const { user, jwt: accessToken } = data;
-
-      const signInResponse = await signIn('credentials', {
-        redirect: false,
-        id: user.id,
-        name: user.fullName,
-        email: user.email,
-        picture: user.image,
-        jwt: accessToken,
-        provider: 'credentials',
-      });
-
-      if (signInResponse?.error) {
-        toast({
-          title: 'Error',
-          description: signInResponse.error,
-        });
-        return;
-      }
+    onSuccess: async () => {
+      await refreshSession();
 
       toast({
         title: 'Success',
         description: 'Login Successfully',
       });
-
-      setAccessToken(accessToken);
 
       router.refresh();
 
@@ -83,6 +64,13 @@ const SigninForm = ({ buttonVariant, rounded }: AuthFormProps) => {
 
       queryClient.refetchQueries({
         queryKey: ['cart-items'],
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: 'Error',
+        description: error.message || 'Failed to sign in.',
+        variant: 'destructive',
       });
     },
   });

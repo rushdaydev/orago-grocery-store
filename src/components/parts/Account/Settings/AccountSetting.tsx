@@ -1,15 +1,9 @@
 'use client';
 
-import { FC, useCallback, useEffect } from 'react';
+import { ChangeEvent, FC, useCallback, useEffect, useRef } from 'react';
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useSession } from 'next-auth/react';
-import {
-  CldUploadWidget,
-  CloudinaryUploadWidgetInfo,
-  CloudinaryUploadWidgetResults,
-} from 'next-cloudinary';
 import { useForm } from 'react-hook-form';
 import { RiLoader5Fill } from 'react-icons/ri';
 import { z } from 'zod';
@@ -27,13 +21,14 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/components/ui/use-toast';
+import { useAuth } from '@/context/useAuth';
 import { accountUpdateValidation } from '@/lib/validation';
 import { getUserInformationKey } from '@/query/user';
-import { updateUserAvatar, updateUserInformation } from '@/repositories/user';
+import { updateUserInformation, uploadUserAvatar } from '@/repositories/user';
 
 type AccountSettingProps = {
   user: {
-    id: number | undefined;
+    id: string | undefined;
     fullName: string;
     email: string;
     phone: string;
@@ -45,7 +40,9 @@ const AccountSetting: FC<AccountSettingProps> = ({ user }) => {
 
   const queryClient = useQueryClient();
 
-  const { update, data: session } = useSession();
+  const { user: authUser, refreshSession } = useAuth();
+
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const form = useForm<z.infer<typeof accountUpdateValidation>>({
     resolver: zodResolver(accountUpdateValidation),
@@ -70,57 +67,67 @@ const AccountSetting: FC<AccountSettingProps> = ({ user }) => {
         queryKey: getUserInformationKey(),
       });
 
+      await refreshSession();
+
       toast({
         title: 'User Information Updated',
         description: 'User information has been updated successfully',
       });
-
-      await update({
-        fullName: form.getValues('fullName'),
+    },
+    onError: (error: Error) => {
+      toast({
+        title: 'Error',
+        description: error.message || 'Failed to update profile.',
+        variant: 'destructive',
       });
     },
   });
 
   const updateUserAvatarMutation = useMutation({
-    mutationFn: updateUserAvatar,
-    onSuccess: async (data) => {
+    mutationFn: uploadUserAvatar,
+    onSuccess: async () => {
       queryClient.invalidateQueries({
         queryKey: getUserInformationKey(),
       });
+
+      await refreshSession();
 
       toast({
         title: 'User Avatar Updated',
         description: 'User avatar has been updated successfully',
       });
-
-      await update({
-        picture: data.image,
+    },
+    onError: (error: Error) => {
+      toast({
+        title: 'Upload Failed',
+        description: error.message || 'Failed to upload avatar.',
+        variant: 'destructive',
       });
     },
   });
 
   const onSubmit = useCallback(
     async (data: z.infer<typeof accountUpdateValidation>) => {
+      if (!authUser?.id) return;
+
       updateUserMutation.mutate({
-        id: session?.user.id!,
+        id: authUser.id,
         fullName: data.fullName,
-        phone: data.phone!,
+        phone: data.phone ?? '',
       });
     },
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [updateUserMutation]
+    [authUser?.id, updateUserMutation]
   );
 
-  const onUploadSuccess = (results: CloudinaryUploadWidgetResults) => {
-    console.log(results);
+  const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
 
-    const info = results?.info as CloudinaryUploadWidgetInfo;
-
-    console.log(info);
+    if (!file || !authUser?.id) return;
 
     updateUserAvatarMutation.mutate({
-      id: session?.user.id!,
-      image: info.secure_url,
+      id: authUser.id,
+      file,
     });
   };
 
@@ -134,39 +141,30 @@ const AccountSetting: FC<AccountSettingProps> = ({ user }) => {
           <div className="grid grid-cols-1 md:grid-cols-2  gap-5 content-center">
             <div className="md:order-last flex flex-col items-center justify-start">
               <UserAvatar
-                userName={session?.user.name || ''}
-                image={session?.user.picture}
+                userName={authUser?.name || ''}
+                image={authUser?.picture}
                 className="w-40 h-40"
               />
-              <CldUploadWidget
-                signatureEndpoint={process.env.NEXT_PUBLIC_SIGNATURE_ENDPOINT}
-                uploadPreset={process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET}
-                options={{
-                  sources: ['local'],
-                  multiple: false,
-                  maxFileSize: 2000000,
-                  cropping: true,
-                  croppingAspectRatio: 1,
-                  clientAllowedFormats: ['png', 'jpeg', 'jpg', 'gif'],
-                }}
-                onSuccess={(results, { widget }) => {
-                  onUploadSuccess(results);
-                  widget.close();
-                }}
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                className="hidden"
+                onChange={handleFileChange}
+              />
+              <Button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="mt-4"
+                variant="outline"
+                disabled={!authUser || updateUserAvatarMutation.isPending}
               >
-                {({ open }) => {
-                  return (
-                    <Button
-                      onClick={() => open()}
-                      className="mt-4"
-                      variant="outline"
-                      disabled={!session?.user}
-                    >
-                      Chose Image
-                    </Button>
-                  );
-                }}
-              </CldUploadWidget>
+                {updateUserAvatarMutation.isPending ? (
+                  <RiLoader5Fill className="animate-spin w-5 h-5" />
+                ) : (
+                  'Choose Image'
+                )}
+              </Button>
             </div>
 
             <div className="w-full">

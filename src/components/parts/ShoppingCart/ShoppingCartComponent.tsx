@@ -3,7 +3,6 @@ import { useEffect, useMemo, useState } from 'react';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import Image from 'next/image';
-import { useSession } from 'next-auth/react';
 import { FiMinus, FiPlus } from 'react-icons/fi';
 import { RiLoader5Fill } from 'react-icons/ri';
 import { useDebouncedCallback } from 'use-debounce';
@@ -19,6 +18,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { useAuth } from '@/context/useAuth';
 import formatCurrency from '@/lib/currencyFormat';
 import { useGetCartItems } from '@/query/cart';
 import { updateCart } from '@/repositories/cart';
@@ -39,8 +39,8 @@ type CartItemsType = {
 };
 
 const ShoppingCartComponent = () => {
-  const { data: session } = useSession();
-  const userId = session?.user?.id;
+  const { user } = useAuth();
+  const userId = user?.id;
   const { data: cartItemsResponse, isPending: isLoadingCartItems } =
     useGetCartItems(userId);
 

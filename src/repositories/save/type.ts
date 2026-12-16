@@ -1,20 +1,18 @@
-/* eslint-disable import-alias/import-alias */
-
+import { Product, RichTextBlock } from '@/repositories/products/types';
 import { ProductImage } from '@/types/image';
 
-import { User } from '../auth/types';
-import { Product } from '../products/types';
-
 export type SaveProductPayload = {
-  userId: number | undefined;
+  userId: string | undefined;
   productId: number;
 };
 
 export type SavedProduct = {
   id: number;
-  product: Omit<Product['attributes'], 'id'> & {
+  product: Omit<Product['attributes'], 'id' | 'image' | 'categories' | 'ratings' | 'additionalDescription'> & {
     id: number;
-    image: [ProductImage['data'][0]['attributes']];
+    additionalDescription: RichTextBlock[];
+    image: ProductImage['data'][0]['attributes'][];
+    fullProduct: Product;
     categories: {
       id: number;
       name: string;
@@ -23,6 +21,7 @@ export type SavedProduct = {
   };
 };
 
-export interface GetSavedProductsResponse extends User {
+export type GetSavedProductsResponse = {
+  id: string;
   saves: SavedProduct[];
-}
+};
