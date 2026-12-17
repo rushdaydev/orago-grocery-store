@@ -1,8 +1,4 @@
 'use client';
-import { useCallback } from 'react';
-
-import { useQueryClient } from '@tanstack/react-query';
-import { useRouter } from 'next/navigation';
 import { PiSignOut, PiUser } from 'react-icons/pi';
 
 import { Link } from '@/components/parts/Link';
@@ -10,12 +6,14 @@ import UserAvatar from '@/components/parts/UserAvatar';
 import { Button } from '@/components/ui/button';
 import {
   Sheet,
+  SheetClose,
   SheetContent,
   SheetHeader,
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet';
 import { useAuth } from '@/context/useAuth';
+import { useSignOut } from '@/hooks/useSignOut';
 import { cn } from '@/lib/utils';
 
 import AuthForm from './AuthForm';
@@ -27,22 +25,8 @@ type UserMenuSideBarProps = {
 };
 
 const UserSidebar = ({ className, compactLabel }: UserMenuSideBarProps) => {
-  const { user, signOut } = useAuth();
-
-  const router = useRouter();
-
-  const queryClient = useQueryClient();
-
-  const handleSignOut = useCallback(async () => {
-    await signOut();
-
-    router.refresh();
-
-    queryClient.removeQueries({ queryKey: ['cart-items'] });
-    queryClient.removeQueries({
-      queryKey: ['saved-product'],
-    });
-  }, [signOut, router, queryClient]);
+  const { user } = useAuth();
+  const handleSignOut = useSignOut();
 
   return (
     <Sheet>
@@ -90,14 +74,16 @@ const UserSidebar = ({ className, compactLabel }: UserMenuSideBarProps) => {
 
         {user && (
           <div className="flex justify-center">
-            <Button
-              onClick={handleSignOut}
-              className="w-full rounded-full"
-              variant="destructive"
-            >
-              <PiSignOut className="mr-2 h-4 w-4" aria-hidden="true" />
-              Logout
-            </Button>
+            <SheetClose asChild>
+              <Button
+                onClick={handleSignOut}
+                className="w-full rounded-full"
+                variant="destructive"
+              >
+                <PiSignOut className="mr-2 h-4 w-4" aria-hidden="true" />
+                Logout
+              </Button>
+            </SheetClose>
           </div>
         )}
       </SheetContent>

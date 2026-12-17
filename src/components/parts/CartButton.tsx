@@ -23,6 +23,7 @@ type CartButtonProps = {
   showStepperWhenInCart?: boolean;
   children?: React.ReactNode;
   className?: string;
+  ariaLabel?: string;
 };
 const CartButton = ({
   product,
@@ -31,6 +32,7 @@ const CartButton = ({
   showStepperWhenInCart = false,
   children,
   className,
+  ariaLabel,
 
   quantity = 1,
 }: CartButtonProps) => {
@@ -209,6 +211,7 @@ const CartButton = ({
     <Button
       type="button"
       variant={variant}
+      aria-label={ariaLabel}
       className={cn(
         `rounded-full ${size !== 'icon' ? 'w-full' : ''}`,
         className

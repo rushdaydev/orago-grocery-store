@@ -7,9 +7,10 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
-import { PiLockSimple, PiSpinnerGap } from 'react-icons/pi';
+import { PiHandbag, PiLockSimple, PiSpinnerGap } from 'react-icons/pi';
 import { z } from 'zod';
 
+import { Link } from '@/components/parts/Link';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -73,7 +74,7 @@ const CheckoutComponent = () => {
     },
   });
 
-  const { data: cartItems } = useGetCartItems(userId);
+  const { data: cartItems, isLoading: isCartLoading } = useGetCartItems(userId);
 
   const totalPrice =
     cartItems?.reduce((acc, item) => acc + item.amount, 0) ?? 0;
@@ -188,6 +189,26 @@ const CheckoutComponent = () => {
       form.reset();
     }
   }, [checked]);
+
+  if (!isCartLoading && userId && cartItems && cartItems.length === 0) {
+    return (
+      <Card className="mx-auto max-w-lg p-8 text-center">
+        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary-soft text-primary">
+          <PiHandbag className="h-6 w-6" aria-hidden="true" />
+        </div>
+        <h2 className="font-serif text-2xl font-bold text-foreground">
+          Your cart is empty
+        </h2>
+        <p className="mt-1.5 text-sm text-muted-foreground">
+          Add fresh organic produce or pantry staples before heading to
+          checkout.
+        </p>
+        <Button asChild className="mt-6 rounded-full">
+          <Link href="/shop">Browse Products</Link>
+        </Button>
+      </Card>
+    );
+  }
 
   return (
     <Form {...form}>

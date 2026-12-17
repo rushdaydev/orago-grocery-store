@@ -13,11 +13,13 @@ import { removeSavedProduct } from '@/repositories/save';
 type RemoveWishlistButtonProps = {
   className?: string;
   productId: number;
+  productName?: string;
 };
 
 const RemoveWishlistButton: FC<RemoveWishlistButtonProps> = ({
   className,
   productId,
+  productName,
 }) => {
   const queryClient = useQueryClient();
 
@@ -39,16 +41,22 @@ const RemoveWishlistButton: FC<RemoveWishlistButtonProps> = ({
 
   return (
     <Button
+      type="button"
       variant="ghost"
       size="icon"
+      aria-label={
+        productName
+          ? `Remove ${productName} from wishlist`
+          : 'Remove from wishlist'
+      }
       className={cn('text-red-500', className)}
       onClick={() => handleDeleteSavedProduct(productId)}
       disabled={isDeletePending}
     >
       {isDeletePending ? (
-        <RiLoader5Fill className="w-4 h-4 animate-spin" />
+        <RiLoader5Fill className="w-4 h-4 animate-spin" aria-hidden="true" />
       ) : (
-        <FaTrashAlt className="w-4 h-4 text-red-500" />
+        <FaTrashAlt className="w-4 h-4 text-red-500" aria-hidden="true" />
       )}
     </Button>
   );
