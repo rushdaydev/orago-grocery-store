@@ -2,12 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 
 import { updateSession } from '@/lib/supabase/middleware';
 
-const LOGIN_PATHS = [
-  '/login',
-  '/register',
-  '/forgot-password',
-  '/reset-password',
-];
+const LOGIN_PATHS = ['/login', '/register', '/forgot-password'];
 
 const PRIVATE_PATH_PREFIXES = [
   '/account',
