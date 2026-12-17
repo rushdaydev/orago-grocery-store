@@ -5,6 +5,8 @@ import {
   calculateAuthoritativeOrder,
   createOrderRequestSchema,
   formatMidtransOrderId,
+  isSimulatedCheckoutEnabled,
+  matchCartItemsToRequest,
 } from '@/lib/checkout/orderPricing';
 import { createSupabaseAdminClient } from '@/lib/supabase/admin';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
@@ -45,9 +47,65 @@ export async function POST(request: Request) {
   }
 
   const payload = parsed.data;
+  const isSimulated = payload.checkoutMode === 'simulated';
+  if (isSimulated && !isSimulatedCheckoutEnabled()) {
+    return NextResponse.json(
+      {
+        data: null,
+        error: 'Simulated checkout is disabled in this environment.',
+      },
+      { status: 403 }
+    );
+  }
+
   const productIds = Array.from(
     new Set(payload.items.map((item) => item.productId))
   );
+
+  const admin = createSupabaseAdminClient();
+  const { data: claimedCartRows, error: claimError } = await admin
+    .from('user_carts')
+    .delete()
+    .eq('user_id', user.id)
+    .in('product_id', productIds)
+    .select('product_id, quantity, amount');
+
+  if (claimError) {
+    return NextResponse.json(
+      { data: null, error: 'Failed to reserve cart items.' },
+      { status: 500 }
+    );
+  }
+
+  const restoreClaimedCart = async () => {
+    if (!claimedCartRows || claimedCartRows.length === 0) return;
+    await admin.from('user_carts').upsert(
+      claimedCartRows.map((row) => ({
+        user_id: user.id,
+        product_id: row.product_id,
+        quantity: row.quantity,
+        amount: row.amount,
+      })),
+      { onConflict: 'user_id,product_id' }
+    );
+  };
+
+  const matchedCart = matchCartItemsToRequest(
+    payload.items,
+    claimedCartRows ?? []
+  );
+  if (matchedCart.error || !matchedCart.data) {
+    await restoreClaimedCart();
+    return NextResponse.json(
+      {
+        data: null,
+        error:
+          matchedCart.error ??
+          'Your cart is empty or this order was already submitted.',
+      },
+      { status: 409 }
+    );
+  }
 
   const { data: products, error: productsError } = await supabase
     .from('products')
@@ -56,6 +114,7 @@ export async function POST(request: Request) {
     .not('published_at', 'is', null);
 
   if (productsError) {
+    await restoreClaimedCart();
     return NextResponse.json(
       { data: null, error: 'Failed to load products for order validation.' },
       { status: 500 }
@@ -63,18 +122,16 @@ export async function POST(request: Request) {
   }
 
   const authoritative = calculateAuthoritativeOrder(
-    payload.items,
+    matchedCart.data,
     products ?? []
   );
   if (authoritative.error || !authoritative.data) {
+    await restoreClaimedCart();
     return NextResponse.json(
       { data: null, error: authoritative.error ?? 'Invalid order items.' },
       { status: 400 }
     );
   }
-
-  const admin = createSupabaseAdminClient();
-  const isSimulated = payload.checkoutMode === 'simulated';
 
   const { data: createdOrder, error: orderError } = await admin
     .from('orders')
@@ -98,6 +155,7 @@ export async function POST(request: Request) {
     .single();
 
   if (orderError || !createdOrder) {
+    await restoreClaimedCart();
     return NextResponse.json(
       { data: null, error: 'Failed to create order record.' },
       { status: 500 }
@@ -120,6 +178,7 @@ export async function POST(request: Request) {
 
   if (orderItemsError) {
     await admin.from('orders').delete().eq('id', createdOrder.id);
+    await restoreClaimedCart();
     return NextResponse.json(
       { data: null, error: 'Failed to record order items.' },
       { status: 500 }
@@ -137,17 +196,13 @@ export async function POST(request: Request) {
     });
 
     if (paymentError) {
+      await admin.from('orders').delete().eq('id', createdOrder.id);
+      await restoreClaimedCart();
       return NextResponse.json(
         { data: null, error: 'Failed to record simulated payment.' },
         { status: 500 }
       );
     }
-
-    await admin
-      .from('user_carts')
-      .delete()
-      .eq('user_id', user.id)
-      .in('product_id', productIds);
 
     return NextResponse.json(
       {
@@ -189,6 +244,7 @@ export async function POST(request: Request) {
       .from('orders')
       .update({ payment_status: 'CANCELED' })
       .eq('id', createdOrder.id);
+    await restoreClaimedCart();
 
     return NextResponse.json(
       { data: null, error: snapResult.error ?? 'Midtrans Snap error.' },
@@ -205,17 +261,12 @@ export async function POST(request: Request) {
   });
 
   if (paymentError) {
+    await restoreClaimedCart();
     return NextResponse.json(
       { data: null, error: 'Failed to record Midtrans payment token.' },
       { status: 500 }
     );
   }
-
-  await admin
-    .from('user_carts')
-    .delete()
-    .eq('user_id', user.id)
-    .in('product_id', productIds);
 
   return NextResponse.json(
     {

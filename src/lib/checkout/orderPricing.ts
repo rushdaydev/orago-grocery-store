@@ -5,6 +5,11 @@ import { z } from 'zod';
 export type CheckoutMode = 'midtrans_sandbox' | 'simulated';
 export type OrderPaymentStatus = 'PAID' | 'UNPAID' | 'CANCELED' | 'EXPIRED';
 
+export type ClaimedCartRow = {
+  product_id: number;
+  quantity: number;
+};
+
 export const orderItemInputSchema = z.object({
   productId: z.number().int().positive(),
   quantity: z.number().int().min(1).max(99),
@@ -98,14 +103,17 @@ export function calculateAuthoritativeOrder(
 
   const aggregatedQuantities = new Map<number, number>();
   for (const item of requestedItems) {
-    const nextQty = (aggregatedQuantities.get(item.productId) ?? 0) + item.quantity;
+    const nextQty =
+      (aggregatedQuantities.get(item.productId) ?? 0) + item.quantity;
     aggregatedQuantities.set(item.productId, nextQty);
   }
 
   const resolvedItems: AuthoritativeOrderItem[] = [];
   let totalOrderAmount = 0;
 
-  for (const [productId, quantity] of Array.from(aggregatedQuantities.entries())) {
+  for (const [productId, quantity] of Array.from(
+    aggregatedQuantities.entries()
+  )) {
     const product = productMap.get(productId);
     if (!product) {
       return {
@@ -211,4 +219,64 @@ export function mapMidtransPaymentStatus(
     default:
       return 'UNPAID';
   }
+}
+
+/**
+ * Matches requested product IDs against atomically claimed DB cart rows and
+ * resolves authoritative cart quantities, ignoring client-submitted quantities.
+ */
+export function matchCartItemsToRequest(
+  requestedItems: OrderItemInput[],
+  claimedCartRows: ClaimedCartRow[]
+): { data: OrderItemInput[]; error: null } | { data: null; error: string } {
+  if (claimedCartRows.length === 0) {
+    return {
+      data: null,
+      error: 'Your cart is empty or this order was already submitted.',
+    };
+  }
+
+  const claimedMap = new Map<number, number>();
+  for (const row of claimedCartRows) {
+    claimedMap.set(row.product_id, row.quantity);
+  }
+
+  const requestedProductIds = Array.from(
+    new Set(requestedItems.map((item) => item.productId))
+  );
+
+  for (const productId of requestedProductIds) {
+    if (!claimedMap.has(productId)) {
+      return {
+        data: null,
+        error: 'Your cart is out of date. Please refresh and try again.',
+      };
+    }
+  }
+
+  return {
+    data: requestedProductIds.map((productId) => ({
+      productId,
+      quantity: claimedMap.get(productId)!,
+    })),
+    error: null,
+  };
+}
+
+/**
+ * Enables simulated checkout when explicitly flagged true, or outside
+ * production when unset.
+ */
+export function isSimulatedCheckoutEnabled(
+  env: NodeJS.ProcessEnv = process.env
+): boolean {
+  const rawFlag = (
+    env.ENABLE_SIMULATED_CHECKOUT ?? env.NEXT_PUBLIC_ENABLE_SIMULATED_CHECKOUT
+  )
+    ?.trim()
+    .toLowerCase();
+
+  if (rawFlag === 'true') return true;
+  if (rawFlag === 'false') return false;
+  return env.NODE_ENV !== 'production';
 }

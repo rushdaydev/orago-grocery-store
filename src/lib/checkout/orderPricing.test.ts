@@ -6,7 +6,9 @@ import {
   calculateAuthoritativeOrder,
   computeMidtransSignature,
   formatMidtransOrderId,
+  isSimulatedCheckoutEnabled,
   mapMidtransPaymentStatus,
+  matchCartItemsToRequest,
   parseMidtransOrderId,
   verifyMidtransSignature,
 } from './orderPricing';
@@ -150,5 +152,85 @@ describe('mapMidtransPaymentStatus', () => {
     assert.equal(mapMidtransPaymentStatus('expire'), 'EXPIRED');
     assert.equal(mapMidtransPaymentStatus('cancel'), 'CANCELED');
     assert.equal(mapMidtransPaymentStatus('deny'), 'CANCELED');
+  });
+});
+
+describe('matchCartItemsToRequest', () => {
+  it('rejects empty claimed cart rows', () => {
+    const result = matchCartItemsToRequest([{ productId: 1, quantity: 2 }], []);
+    assert.equal(result.data, null);
+    assert.match(result.error ?? '', /empty|already submitted/i);
+  });
+
+  it('rejects when any requested product is missing from claimed cart rows', () => {
+    const result = matchCartItemsToRequest(
+      [
+        { productId: 1, quantity: 1 },
+        { productId: 2, quantity: 1 },
+      ],
+      [{ product_id: 1, quantity: 3 }]
+    );
+    assert.equal(result.data, null);
+    assert.match(result.error ?? '', /out of date/i);
+  });
+
+  it('uses authoritative DB cart quantities and deduplicates requested IDs', () => {
+    const result = matchCartItemsToRequest(
+      [
+        { productId: 1, quantity: 99 },
+        { productId: 2, quantity: 50 },
+        { productId: 1, quantity: 1 },
+      ],
+      [
+        { product_id: 1, quantity: 3 },
+        { product_id: 2, quantity: 2 },
+      ]
+    );
+    assert.equal(result.error, null);
+    assert.deepEqual(result.data, [
+      { productId: 1, quantity: 3 },
+      { productId: 2, quantity: 2 },
+    ]);
+  });
+});
+
+describe('isSimulatedCheckoutEnabled', () => {
+  it('respects explicit ENABLE_SIMULATED_CHECKOUT overrides', () => {
+    assert.equal(
+      isSimulatedCheckoutEnabled({
+        NODE_ENV: 'production',
+        ENABLE_SIMULATED_CHECKOUT: 'true',
+      }),
+      true
+    );
+    assert.equal(
+      isSimulatedCheckoutEnabled({
+        NODE_ENV: 'development',
+        ENABLE_SIMULATED_CHECKOUT: 'false',
+      }),
+      false
+    );
+  });
+
+  it('falls back to NEXT_PUBLIC_ENABLE_SIMULATED_CHECKOUT and NODE_ENV default', () => {
+    assert.equal(
+      isSimulatedCheckoutEnabled({
+        NODE_ENV: 'production',
+        NEXT_PUBLIC_ENABLE_SIMULATED_CHECKOUT: 'true',
+      }),
+      true
+    );
+    assert.equal(
+      isSimulatedCheckoutEnabled({
+        NODE_ENV: 'development',
+      }),
+      true
+    );
+    assert.equal(
+      isSimulatedCheckoutEnabled({
+        NODE_ENV: 'production',
+      }),
+      false
+    );
   });
 });
