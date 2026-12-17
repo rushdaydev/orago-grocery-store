@@ -61,8 +61,11 @@ const PRODUCT_BASE_FIELDS =
 const PRODUCT_RELATIONS =
   'product_categories(categories(id, name, color, slug, icon_url, created_at, updated_at, published_at)), ratings(id, value, comment, created_at, user_id, profiles(full_name))';
 
-const PRODUCT_INNER_CATEGORY_RELATIONS =
-  'product_categories!inner(categories!inner(id, name, color, slug, icon_url, created_at, updated_at, published_at)), ratings(id, value, comment, created_at, user_id, profiles(full_name))';
+const PRODUCT_LIST_RELATIONS =
+  'product_categories(categories(id, name, color, slug, icon_url, created_at, updated_at, published_at))';
+
+const PRODUCT_LIST_INNER_CATEGORY_RELATIONS =
+  'product_categories!inner(categories!inner(id, name, color, slug, icon_url, created_at, updated_at, published_at))';
 
 function extractImageUrls(imageUrls: unknown): string[] {
   if (!Array.isArray(imageUrls)) return ['/images/banner-2.webp'];
@@ -199,8 +202,8 @@ export const getProducts = async (
   const queryFilters = filters?.filters;
   const categorySlug = queryFilters?.categories?.slug?.$eq;
   const selectClause = categorySlug
-    ? `${PRODUCT_BASE_FIELDS}, ${PRODUCT_INNER_CATEGORY_RELATIONS}`
-    : `${PRODUCT_BASE_FIELDS}, ${PRODUCT_RELATIONS}`;
+    ? `${PRODUCT_BASE_FIELDS}, ${PRODUCT_LIST_INNER_CATEGORY_RELATIONS}`
+    : `${PRODUCT_BASE_FIELDS}, ${PRODUCT_LIST_RELATIONS}`;
 
   let query = supabase
     .from('products')
@@ -307,7 +310,9 @@ export const getSearchProducts = async (
 
   const { data, error, count } = await supabase
     .from('products')
-    .select(`${PRODUCT_BASE_FIELDS}, ${PRODUCT_RELATIONS}`, { count: 'exact' })
+    .select(`${PRODUCT_BASE_FIELDS}, ${PRODUCT_LIST_RELATIONS}`, {
+      count: 'exact',
+    })
     .ilike('name', `%${payload}%`)
     .not('published_at', 'is', null)
     .order('name', { ascending: true });
@@ -339,9 +344,12 @@ export const getRelatedProducts = async (
 
   const { data, error, count } = await supabase
     .from('products')
-    .select(`${PRODUCT_BASE_FIELDS}, ${PRODUCT_INNER_CATEGORY_RELATIONS}`, {
-      count: 'exact',
-    })
+    .select(
+      `${PRODUCT_BASE_FIELDS}, ${PRODUCT_LIST_INNER_CATEGORY_RELATIONS}`,
+      {
+        count: 'exact',
+      }
+    )
     .eq('product_categories.categories.slug', category)
     .not('published_at', 'is', null)
     .range(0, 4);
@@ -371,7 +379,7 @@ export const getHotDealsProducts = async (): Promise<Product[]> => {
 
   const { data, error } = await supabase
     .from('products')
-    .select(`${PRODUCT_BASE_FIELDS}, ${PRODUCT_RELATIONS}`)
+    .select(`${PRODUCT_BASE_FIELDS}, ${PRODUCT_LIST_RELATIONS}`)
     .gt('selling_price', 0)
     .not('published_at', 'is', null)
     .order('selling_price', { ascending: false });
@@ -401,7 +409,7 @@ export const getBestRatingProducts = async (): Promise<Product[]> => {
 
   const { data, error } = await supabase
     .from('products')
-    .select(`${PRODUCT_BASE_FIELDS}, ${PRODUCT_RELATIONS}`)
+    .select(`${PRODUCT_BASE_FIELDS}, ${PRODUCT_LIST_RELATIONS}`)
     .gt('average_rating', 3)
     .not('published_at', 'is', null)
     .order('average_rating', { ascending: false })
@@ -420,7 +428,7 @@ export const getBestSellerProducts = async (): Promise<Product[]> => {
 
   const { data, error } = await supabase
     .from('products')
-    .select(`${PRODUCT_BASE_FIELDS}, ${PRODUCT_RELATIONS}`)
+    .select(`${PRODUCT_BASE_FIELDS}, ${PRODUCT_LIST_RELATIONS}`)
     .not('published_at', 'is', null)
     .order('total_selling', { ascending: false })
     .range(0, 3);

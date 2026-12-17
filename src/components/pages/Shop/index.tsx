@@ -28,7 +28,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet';
-import { useProducts } from '@/context/useProducts';
+import { ProductsProvider, useProducts } from '@/context/useProducts';
 import { combineSearchParams, removeSearchParams } from '@/lib/url';
 
 type ProductsCategoryProps = {
@@ -43,7 +43,7 @@ function formatCategoryTitle(slug?: string): string {
     .join(' ');
 }
 
-const Shop = ({ slug }: ProductsCategoryProps) => {
+const ShopContent = ({ slug }: ProductsCategoryProps) => {
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
   const { products, isLoading, setFilter, page, pageCount } = useProducts();
 
@@ -195,6 +195,14 @@ const Shop = ({ slug }: ProductsCategoryProps) => {
         </div>
       </div>
     </section>
+  );
+};
+
+const Shop = ({ slug }: ProductsCategoryProps) => {
+  return (
+    <ProductsProvider>
+      <ShopContent slug={slug} />
+    </ProductsProvider>
   );
 };
 

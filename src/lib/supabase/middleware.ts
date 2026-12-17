@@ -15,6 +15,15 @@ export async function updateSession(request: NextRequest) {
     return { response, user: null };
   }
 
+  // Skip Supabase Auth network roundtrip when the request has no Supabase session cookie.
+  const hasAuthCookie = request.cookies
+    .getAll()
+    .some((cookie) => cookie.name.startsWith('sb-'));
+
+  if (!hasAuthCookie) {
+    return { response, user: null };
+  }
+
   const supabase = createServerClient<Database>(supabaseUrl, supabaseAnonKey, {
     cookies: {
       getAll() {

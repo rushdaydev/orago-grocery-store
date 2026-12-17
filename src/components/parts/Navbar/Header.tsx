@@ -1,38 +1,9 @@
 import { PiMapPinLight } from 'react-icons/pi';
 
-import { Link } from '@/components/parts/Link';
-import { createSupabaseServerClient } from '@/lib/supabase/server';
+import HeaderAuthLinks from './HeaderAuthLinks';
+import MainNavigation from './MainNavigation';
 
-import MainNavigation, { UserAccountProps } from './MainNavigation';
-
-const Header = async () => {
-  const supabase = createSupabaseServerClient();
-  const {
-    data: { user: authUser },
-  } = await supabase.auth.getUser();
-
-  let user: UserAccountProps | undefined;
-
-  if (authUser) {
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('full_name')
-      .eq('id', authUser.id)
-      .maybeSingle();
-
-    user = {
-      id: authUser.id,
-      name:
-        profile?.full_name ||
-        (typeof authUser.user_metadata?.full_name === 'string'
-          ? authUser.user_metadata.full_name
-          : '') ||
-        authUser.email ||
-        '',
-      email: authUser.email ?? '',
-    };
-  }
-
+const Header = () => {
   return (
     <>
       <div className="bg-primary text-primary-foreground">
@@ -48,34 +19,12 @@ const Header = async () => {
             </span>
           </div>
 
-          {user ? (
-            <Link
-              href="/account/dashboard"
-              className="hidden sm:inline-flex font-medium text-primary-foreground/90 hover:text-white hover:underline"
-            >
-              Hi, {user.name}
-            </Link>
-          ) : (
-            <div className="hidden sm:flex items-center gap-2 divide-x divide-primary-foreground/30">
-              <Link
-                href="/login"
-                className="font-medium hover:text-white hover:underline"
-              >
-                Login
-              </Link>
-              <Link
-                href="/register"
-                className="pl-2 font-medium hover:text-white hover:underline"
-              >
-                Register
-              </Link>
-            </div>
-          )}
+          <HeaderAuthLinks />
         </div>
       </div>
 
       <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur-md">
-        <MainNavigation user={user} />
+        <MainNavigation />
       </header>
     </>
   );
