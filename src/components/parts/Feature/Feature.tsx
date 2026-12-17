@@ -1,63 +1,49 @@
-import { IoBagCheckOutline } from 'react-icons/io5';
-import { LuPhoneCall } from 'react-icons/lu';
-import { PiMoneyLight } from 'react-icons/pi';
-import { TbTruckDelivery } from 'react-icons/tb';
+import { PiClock, PiPlant, PiTruck } from 'react-icons/pi';
 
-const data = [
+const pillars = [
   {
-    title: 'Free Shipping',
-    description: 'Free shipping with discount',
-    icon: (
-      <TbTruckDelivery
-        className="w-16 h-16 bg-primary/10 rounded-full p-4 text-primary"
-        strokeWidth={1}
-      />
-    ),
+    title: 'Farm-Direct: Lembang & Cipanas',
+    description:
+      'We partner directly with small-holder organic growers in West Java and Bali highlands, ensuring fair farm-gate pricing.',
+    icon: PiPlant,
   },
   {
-    title: 'Great Support 24/7',
-    description: 'Support online 24 hours',
-    icon: (
-      <LuPhoneCall
-        className="w-16 h-16 bg-primary/10 rounded-full p-4 text-primary"
-        strokeWidth={1.3}
-      />
-    ),
+    title: 'Harvested Within 24 Hours',
+    description:
+      'Leafy greens and heirloom produce are cut at sunrise and packed without middlemen warehouses, preserving peak crunch.',
+    icon: PiClock,
   },
   {
-    title: '100% Secure Payment',
-    description: 'we ensure your payment is 100% secure',
-    icon: (
-      <IoBagCheckOutline className="w-16 h-16 bg-primary/10 rounded-full p-4 text-primary" />
-    ),
-  },
-  {
-    title: 'Money Back Guarantee',
-    description: '30 days money back guarantee',
-    icon: (
-      <PiMoneyLight className="w-16 h-16 bg-primary/10 rounded-full p-4 text-primary" />
-    ),
+    title: 'Cold-Chain Jakarta Delivery',
+    description:
+      'Dispatched from our Kemang cold-room in temperature-controlled vans straight to your kitchen across Greater Jakarta.',
+    icon: PiTruck,
   },
 ];
 
 const Feature = () => {
   return (
-    <section className="container flex justify-center items-center py-10">
-      <div className="">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-5 md:border-b-[1px] border-gray-100 pb-5">
-          {data.map((item, index) => (
+    <section className="container">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+        {pillars.map((pillar) => {
+          const Icon = pillar.icon;
+          return (
             <div
-              key={index}
-              className="flex flex-col justify-center items-center "
+              key={pillar.title}
+              className="flex flex-col gap-3 rounded-2xl border border-border bg-surface-subtle p-7"
             >
-              {item.icon}
-              <h1 className="font-bold text-sm text-center">{item.title}</h1>
-              <p className="text-xs text-gray-500 text-center">
-                {item.description}
+              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-primary-soft text-primary">
+                <Icon className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <h3 className="font-serif text-xl font-bold text-foreground">
+                {pillar.title}
+              </h3>
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                {pillar.description}
               </p>
             </div>
-          ))}
-        </div>
+          );
+        })}
       </div>
     </section>
   );

@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 
-import { RiLoader5Fill } from 'react-icons/ri';
+import { PiSpinnerGap } from 'react-icons/pi';
 
 import RatingStats from '@/components/parts/RatingStats';
 import UserAvatar from '@/components/parts/UserAvatar';
@@ -29,8 +29,24 @@ const CustomerFeedback = ({ productId }: CustomerFeedbackProps) => {
 
   if (isLoadingReview) {
     return (
-      <div className="flex justify-center">
-        <RiLoader5Fill className="animate-spin text-primary w-10 h-10" />
+      <div className="flex justify-center py-6">
+        <PiSpinnerGap
+          className="h-8 w-8 animate-spin text-primary"
+          aria-hidden="true"
+        />
+      </div>
+    );
+  }
+
+  if (!reviewList?.data || reviewList.data.length === 0) {
+    return (
+      <div className="rounded-xl border border-border bg-surface-subtle/50 p-6 text-center">
+        <p className="text-sm font-medium text-foreground">
+          No verified reviews yet.
+        </p>
+        <p className="mt-1 text-xs text-muted-foreground">
+          Be the first to share your experience with this harvest.
+        </p>
       </div>
     );
   }
@@ -40,9 +56,9 @@ const CustomerFeedback = ({ productId }: CustomerFeedbackProps) => {
       {reviewList?.data.map((review) => (
         <div
           key={review.id}
-          className="flex flex-col gap-2 border-b border-gray-100"
+          className="flex flex-col gap-2 border-b border-border pb-4"
         >
-          <div className="flex justify-between">
+          <div className="flex justify-between gap-4">
             <div className="flex items-center gap-3">
               <UserAvatar
                 userName={
@@ -51,27 +67,30 @@ const CustomerFeedback = ({ productId }: CustomerFeedbackProps) => {
                 }
               />
               <span>
-                <h1>
+                <p className="text-sm font-semibold text-foreground">
                   {
                     review.attributes.users_permissions_user.data.attributes
                       .fullName
                   }
-                </h1>
+                </p>
                 <RatingStats rating={review.attributes.value} />
               </span>
             </div>
-            <span className="text-gray-400">
+            <span className="text-xs text-muted-foreground">
               {new Date(review.attributes.createdAt).toDateString()}
             </span>
           </div>
-          <p className="pb-5 text-gray-400">
+          <p className="text-sm leading-relaxed text-muted-foreground">
             {review.attributes.comment || 'User has not given any feedback'}
           </p>
         </div>
       ))}
       {isFetching ? (
         <div className="flex justify-center">
-          <RiLoader5Fill className="animate-spin text-primary" />
+          <PiSpinnerGap
+            className="h-5 w-5 animate-spin text-primary"
+            aria-hidden="true"
+          />
         </div>
       ) : null}
 
@@ -83,7 +102,7 @@ const CustomerFeedback = ({ productId }: CustomerFeedbackProps) => {
           className="w-full rounded-full"
         >
           {isFetching ? (
-            <RiLoader5Fill className="animate-spin" />
+            <PiSpinnerGap className="h-4 w-4 animate-spin" aria-hidden="true" />
           ) : (
             'Load More'
           )}

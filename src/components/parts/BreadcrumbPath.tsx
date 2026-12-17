@@ -2,7 +2,6 @@
 import React from 'react';
 
 import { usePathname } from 'next/navigation';
-import { GoHome } from 'react-icons/go';
 
 import {
   Breadcrumb,
@@ -36,27 +35,34 @@ const BreadcrumbPath = () => {
         <React.Fragment key={index}>
           <BreadcrumbItem>
             <BreadcrumbLink
-              className={`capitalize ${isLast ? 'text-primary' : ''}`}
+              className={`capitalize ${
+                isLast
+                  ? 'font-medium text-foreground'
+                  : 'text-muted-foreground hover:text-primary'
+              }`}
               href={isLast ? undefined : href}
             >
               {currentSegment}
             </BreadcrumbLink>
           </BreadcrumbItem>
-          {!isLast && <BreadcrumbSeparator />}
+          {!isLast && <BreadcrumbSeparator>/</BreadcrumbSeparator>}
         </React.Fragment>
       );
     });
 
   return (
-    <div className="container py-5">
+    <div className="container pt-5 pb-1.5">
       <Breadcrumb>
-        <BreadcrumbList>
+        <BreadcrumbList className="text-xs sm:text-sm">
           <BreadcrumbItem>
-            <BreadcrumbLink href="/">
-              <GoHome className="w-5 h-5" />
+            <BreadcrumbLink
+              href="/"
+              className="text-muted-foreground hover:text-primary"
+            >
+              Home
             </BreadcrumbLink>
           </BreadcrumbItem>
-          <BreadcrumbSeparator />
+          <BreadcrumbSeparator>/</BreadcrumbSeparator>
           {breadcrumbItems}
         </BreadcrumbList>
       </Breadcrumb>

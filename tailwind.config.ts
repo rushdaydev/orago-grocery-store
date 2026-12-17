@@ -16,7 +16,7 @@ const config = {
       center: true,
       padding: '1rem',
       screens: {
-        '2xl': '1400px',
+        '2xl': '1360px',
       },
     },
     extend: {
@@ -50,11 +50,19 @@ const config = {
           800: '#173B1A',
           900: '#002603',
         },
-        warning: '#FF8A00',
+        warning: 'hsl(var(--warning))',
+        success: 'hsl(var(--success))',
+        'surface-subtle': '#F3F1EC',
+        'footer-charcoal': '#161A17',
+        'footer-muted': '#D6D3CD',
+        'footer-border': '#2B302C',
 
         primary: {
           DEFAULT: 'hsl(var(--primary))',
           foreground: 'hsl(var(--primary-foreground))',
+        },
+        'primary-soft': {
+          DEFAULT: 'hsl(var(--primary-soft))',
         },
         'hard-primary': {
           DEFAULT: 'hsl(var(--hard-primary))',
@@ -85,7 +93,11 @@ const config = {
         },
       },
       fontFamily: {
-        sans: ['var(--font-poppins)', ...fontFamily.sans],
+        sans: ['var(--font-jakarta)', ...fontFamily.sans],
+        serif: ['var(--font-fraunces)', ...fontFamily.serif],
+      },
+      boxShadow: {
+        editorial: '0 8px 24px -12px rgba(28, 31, 29, 0.10)',
       },
       borderRadius: {
         lg: 'var(--radius)',

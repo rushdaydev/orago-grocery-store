@@ -8,11 +8,11 @@ import {
 } from './types';
 
 function getFirstImageUrl(imageUrls: unknown): string {
-  if (!Array.isArray(imageUrls)) return '/logo.svg';
+  if (!Array.isArray(imageUrls)) return '/images/banner-2.webp';
   const first = imageUrls.find(
     (item): item is string => typeof item === 'string' && item.length > 0
   );
-  return first ?? '/logo.svg';
+  return first ?? '/images/banner-2.webp';
 }
 
 export const findCartItem = async (

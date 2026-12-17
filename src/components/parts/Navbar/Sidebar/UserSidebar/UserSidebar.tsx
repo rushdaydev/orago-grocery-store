@@ -3,8 +3,7 @@ import { useCallback } from 'react';
 
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
-import { IoMdExit } from 'react-icons/io';
-import { LuUser } from 'react-icons/lu';
+import { PiSignOut, PiUser } from 'react-icons/pi';
 
 import { Link } from '@/components/parts/Link';
 import UserAvatar from '@/components/parts/UserAvatar';
@@ -24,9 +23,10 @@ import UserMenu from './UserMenu';
 
 type UserMenuSideBarProps = {
   className?: string;
+  compactLabel?: string;
 };
 
-const UserSidebar = ({ className }: UserMenuSideBarProps) => {
+const UserSidebar = ({ className, compactLabel }: UserMenuSideBarProps) => {
   const { user, signOut } = useAuth();
 
   const router = useRouter();
@@ -47,22 +47,37 @@ const UserSidebar = ({ className }: UserMenuSideBarProps) => {
   return (
     <Sheet>
       <SheetTrigger asChild className={cn(className)}>
-        <Button variant="ghost" className="hover:bg-transparent" size="icon">
-          {user ? (
-            <UserAvatar
-              userName={user.name}
-              image={user.picture}
-              className="w-10 h-10"
-            />
-          ) : (
-            <LuUser className="w-8 h-8" strokeWidth={1.3} />
-          )}
-        </Button>
+        {compactLabel ? (
+          <button
+            type="button"
+            className="flex min-h-[44px] min-w-[56px] cursor-pointer flex-col items-center justify-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:text-primary"
+          >
+            <PiUser className="h-5 w-5" aria-hidden="true" />
+            <span>{compactLabel}</span>
+          </button>
+        ) : (
+          <Button
+            variant="ghost"
+            aria-label="Account menu"
+            className="h-10 w-10 hover:bg-transparent"
+            size="icon"
+          >
+            {user ? (
+              <UserAvatar
+                userName={user.name}
+                image={user.picture}
+                className="h-9 w-9"
+              />
+            ) : (
+              <PiUser className="h-6 w-6 text-foreground" aria-hidden="true" />
+            )}
+          </Button>
+        )}
       </SheetTrigger>
       <SheetContent className="flex flex-col justify-between">
         <div className="flex flex-col gap-5">
           <SheetHeader className="flex justify-center items-center">
-            <LuUser className="w-10 h-10" strokeWidth={1} />
+            <PiUser className="h-8 w-8 text-primary" aria-hidden="true" />
             <SheetTitle className="uppercase font-normal text-hover cursor-pointer">
               <Link href="/account">My Account</Link>
             </SheetTitle>
@@ -77,10 +92,10 @@ const UserSidebar = ({ className }: UserMenuSideBarProps) => {
           <div className="flex justify-center">
             <Button
               onClick={handleSignOut}
-              className="w-full rounded-none"
+              className="w-full rounded-full"
               variant="destructive"
             >
-              <IoMdExit className="w-4 h-4 mr-2" />
+              <PiSignOut className="mr-2 h-4 w-4" aria-hidden="true" />
               Logout
             </Button>
           </div>

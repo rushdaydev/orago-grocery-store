@@ -4,8 +4,10 @@ import Home from '@/components/pages/Home';
 import generateMetadata from '@/lib/metadata';
 import { getQueryClient } from '@/lib/queryClient';
 
+export const dynamic = 'force-dynamic';
+
 export const metadata = generateMetadata(
-  { title: 'Best place for every oganic food' },
+  { title: 'Best place for every organic food' },
   { withSuffix: true }
 );
 

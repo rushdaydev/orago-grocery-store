@@ -7,7 +7,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
-import { RiLoader5Fill } from 'react-icons/ri';
+import { PiLockSimple, PiSpinnerGap } from 'react-icons/pi';
 import { z } from 'zod';
 
 import { Badge } from '@/components/ui/badge';
@@ -41,6 +41,8 @@ import { createOrder, updateOrder } from '@/repositories/order';
 import { CheckoutMode } from '@/repositories/order/type';
 import { SuccessPaymentResponse } from '@/types/midtrans';
 
+const FREE_SHIPPING_THRESHOLD = 250000;
+
 const CheckoutComponent = () => {
   const [checked, setChecked] = useState(false);
   const [checkoutMode, setCheckoutMode] = useState<CheckoutMode>(
@@ -73,7 +75,9 @@ const CheckoutComponent = () => {
 
   const { data: cartItems } = useGetCartItems(userId);
 
-  const totalPrice = cartItems?.reduce((acc, item) => acc + item.amount, 0);
+  const totalPrice =
+    cartItems?.reduce((acc, item) => acc + item.amount, 0) ?? 0;
+  const qualifiesForFreeShipping = totalPrice >= FREE_SHIPPING_THRESHOLD;
 
   const queryClient = useQueryClient();
 
@@ -188,240 +192,300 @@ const CheckoutComponent = () => {
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)}>
-        <div className="grid grid-cols-1 lg:grid-cols-6 grid-rows-1 gap-5">
-          <div className="lg:col-span-4">
-            <h2 className="text-xl font-semibold text-gray-700 mb-2">
-              Shipping Address
-            </h2>
-
-            <div className="grid grid-cols-2 gap-2 md:gap-4">
-              <FormField
-                control={form.control}
-                name="firstName"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel htmlFor="username">First Name</FormLabel>
-                    <FormControl>
-                      <Input
-                        {...field}
-                        id="firstName"
-                        placeholder="Your First Name"
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="lastName"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel htmlFor="lastName">Last Name</FormLabel>
-                    <FormControl>
-                      <Input
-                        {...field}
-                        id="lastName"
-                        placeholder="Your Last Name"
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-
-            <div className="mt-4">
-              <FormField
-                control={form.control}
-                name="address"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel htmlFor="address">Address</FormLabel>
-                    <FormControl>
-                      <Input {...field} id="address" />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-
-            <div className="grid grid-cols-3 gap-2 md:gap-4 mt-4">
-              <FormField
-                control={form.control}
-                name="city"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel htmlFor="city">City</FormLabel>
-                    <FormControl>
-                      <Input {...field} id="city" />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="state"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel htmlFor="state">State</FormLabel>
-                    <FormControl>
-                      <Input {...field} id="state" />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="zip"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel htmlFor="zip">ZIP Code</FormLabel>
-                    <FormControl>
-                      <Input {...field} id="zip" />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-2 md:gap-4 mt-4">
-              <FormField
-                control={form.control}
-                name="email"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel htmlFor="email">Email</FormLabel>
-                    <FormControl>
-                      <Input {...field} id="email" />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="phone"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel htmlFor="phone">Phone</FormLabel>
-                    <FormControl>
-                      <Input {...field} id="phone" />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-
-            {address && (
-              <div className="flex gap-2 items-center pt-5">
-                <Checkbox onCheckedChange={() => setChecked(!checked)} />
-                <label
-                  className="text-sm font-medium leading-none 
-              peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                >
-                  Use existing address
-                </label>
+        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+          <div className="lg:col-span-7">
+            <Card className="p-6 lg:p-8">
+              <div className="mb-6">
+                <h2 className="font-serif text-2xl font-bold text-foreground">
+                  Shipping Address
+                </h2>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Same-day cold-chain delivery across Greater Jakarta.
+                </p>
               </div>
-            )}
 
-            <div className="pt-5">
-              <FormField
-                control={form.control}
-                name="notes"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel htmlFor="notes">Order Notes</FormLabel>
-                    <FormControl>
-                      <Textarea
-                        {...field}
-                        id="notes"
-                        placeholder="Notes about your order, e.g. special notes for delivery."
-                      />
-                    </FormControl>
-                  </FormItem>
-                )}
-              />
-            </div>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <FormField
+                  control={form.control}
+                  name="firstName"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel htmlFor="firstName">First Name</FormLabel>
+                      <FormControl>
+                        <Input
+                          {...field}
+                          id="firstName"
+                          placeholder="Your first name"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="lastName"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel htmlFor="lastName">Last Name</FormLabel>
+                      <FormControl>
+                        <Input
+                          {...field}
+                          id="lastName"
+                          placeholder="Your last name"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <div className="mt-4">
+                <FormField
+                  control={form.control}
+                  name="address"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel htmlFor="address">Street Address</FormLabel>
+                      <FormControl>
+                        <Input
+                          {...field}
+                          id="address"
+                          placeholder="Jl. Kemang Selatan..."
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <FormField
+                  control={form.control}
+                  name="city"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel htmlFor="city">City</FormLabel>
+                      <FormControl>
+                        <Input
+                          {...field}
+                          id="city"
+                          placeholder="South Jakarta"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="state"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel htmlFor="state">Province</FormLabel>
+                      <FormControl>
+                        <Input
+                          {...field}
+                          id="state"
+                          placeholder="DKI Jakarta"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="zip"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel htmlFor="zip">Postal Code</FormLabel>
+                      <FormControl>
+                        <Input {...field} id="zip" placeholder="12730" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <FormField
+                  control={form.control}
+                  name="email"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel htmlFor="email">Email</FormLabel>
+                      <FormControl>
+                        <Input {...field} id="email" />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="phone"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel htmlFor="phone">Phone</FormLabel>
+                      <FormControl>
+                        <Input {...field} id="phone" placeholder="+62 812..." />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              {address && (
+                <div className="flex items-center gap-2.5 pt-5">
+                  <Checkbox
+                    id="use-existing-address"
+                    checked={checked}
+                    onCheckedChange={() => setChecked(!checked)}
+                  />
+                  <label
+                    htmlFor="use-existing-address"
+                    className="cursor-pointer text-sm font-medium leading-none text-foreground"
+                  >
+                    Use saved shipping address
+                  </label>
+                </div>
+              )}
+
+              <div className="pt-5">
+                <FormField
+                  control={form.control}
+                  name="notes"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel htmlFor="notes">
+                        Delivery Notes (Optional)
+                      </FormLabel>
+                      <FormControl>
+                        <Textarea
+                          {...field}
+                          id="notes"
+                          placeholder="e.g. Ring the bell once; leave chilled box with security."
+                        />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+              </div>
+            </Card>
           </div>
 
-          <div className="lg:col-span-2 lg:col-start-5">
-            <Card className="">
-              <CardHeader>
-                <h1 className="text-xl font-medium">Order Summary</h1>
+          <div className="lg:sticky lg:top-24 lg:col-span-5">
+            <Card className="overflow-hidden">
+              <CardHeader className="border-b border-border pb-4">
+                <div className="flex items-center justify-between">
+                  <h2 className="font-serif text-xl font-bold text-foreground">
+                    Order Summary
+                  </h2>
+                  <span className="text-xs font-medium text-muted-foreground">
+                    {cartItems?.length ?? 0}{' '}
+                    {(cartItems?.length ?? 0) === 1 ? 'item' : 'items'}
+                  </span>
+                </div>
               </CardHeader>
-              <CardContent>
-                {cartItems?.map((item) => (
-                  <div
-                    key={item.id}
-                    className="flex items-center justify-between"
-                  >
-                    <div className="flex items-center gap-2">
-                      <Image
-                        src={item.image}
-                        alt={item.name}
-                        width={50}
-                        height={50}
-                      />
-                      <h1>{item.name}</h1>
-                      <span>x{item.quantity}</span>
-                    </div>
-                    <span className="font-medium text-sm">
-                      {item.sellingPrice && (
-                        <h2 className="text-xs sm:text-sm">
-                          {formatCurrency(item.sellingPrice)}
-                        </h2>
-                      )}
 
-                      <h2
-                        className={` text-xs sm:text-sm ${
-                          item.sellingPrice && 'line-through text-gray-400'
-                        }`}
+              <CardContent className="space-y-4 pt-5">
+                <div className="divide-y divide-border">
+                  {cartItems?.map((item) => {
+                    const unitPrice = item.sellingPrice || item.actualPrice;
+                    const lineOriginalTotal = item.actualPrice * item.quantity;
+                    const hasItemDiscount =
+                      Boolean(item.sellingPrice) &&
+                      item.sellingPrice < item.actualPrice;
+
+                    return (
+                      <div
+                        key={item.id}
+                        className="flex items-center justify-between gap-3 py-3 first:pt-0"
                       >
-                        {formatCurrency(item.actualPrice)}
-                      </h2>
+                        <div className="flex min-w-0 items-center gap-3">
+                          <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-surface-subtle p-1">
+                            <Image
+                              src={item.image}
+                              alt={item.name}
+                              width={48}
+                              height={48}
+                              className="h-full w-full object-cover"
+                            />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-semibold text-foreground">
+                              {item.name}
+                            </p>
+                            <p className="tabular-price text-xs text-muted-foreground">
+                              Qty {item.quantity} × {formatCurrency(unitPrice)}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex shrink-0 flex-col items-end">
+                          <span className="tabular-price text-sm font-semibold text-foreground">
+                            {formatCurrency(item.amount)}
+                          </span>
+                          {hasItemDiscount && (
+                            <span className="tabular-price text-xs text-muted-foreground line-through">
+                              {formatCurrency(lineOriginalTotal)}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <div className="space-y-2.5 border-t border-border pt-4">
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-muted-foreground">Subtotal</span>
+                    <span className="tabular-price font-semibold text-foreground">
+                      {formatCurrency(totalPrice)}
                     </span>
                   </div>
-                ))}
-                <div className="flex items-center justify-between py-4 border-b border-gray-200">
-                  <h1 className="text-gray-500">Subtotal:</h1>
-                  <span className="font-medium text-sm">
-                    {formatCurrency(totalPrice || 0)}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between py-4 border-b border-gray-200">
-                  <h1 className="text-gray-500">Shipping:</h1>
-                  <span className="font-medium text-sm">Free</span>
-                </div>
-                <div className="flex items-center justify-between py-4 border-b border-gray-200">
-                  <h1 className="text-gray-500">Total:</h1>
-                  <span className="font-medium">
-                    {formatCurrency(totalPrice || 0)}
-                  </span>
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-muted-foreground">
+                      Cold-Chain Delivery
+                    </span>
+                    <span className="font-semibold text-primary">
+                      {qualifiesForFreeShipping
+                        ? 'Free'
+                        : 'Complimentary (Demo)'}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between border-t border-border pt-3">
+                    <span className="text-base font-bold text-foreground">
+                      Total
+                    </span>
+                    <span className="tabular-price text-xl font-bold text-primary">
+                      {formatCurrency(totalPrice)}
+                    </span>
+                  </div>
                 </div>
 
-                <div className="pt-4 space-y-3">
-                  <h2 className="text-sm font-semibold text-gray-700">
+                <div className="space-y-3 border-t border-border pt-4">
+                  <p className="text-sm font-semibold text-foreground">
                     Payment Method
-                  </h2>
+                  </p>
 
                   <label
-                    className={`flex flex-col gap-1 p-3 rounded-lg border cursor-pointer transition-colors ${
+                    className={`flex flex-col gap-1.5 rounded-xl border p-3.5 cursor-pointer transition-colors ${
                       checkoutMode === 'simulated'
-                        ? 'border-primary bg-primary/5'
-                        : 'border-gray-200'
+                        ? 'border-primary bg-primary-soft/50'
+                        : 'border-border bg-card hover:bg-muted/40'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="flex items-center gap-2 text-sm font-medium">
+                      <span className="flex items-center gap-2 text-sm font-semibold text-foreground">
                         <input
                           type="radio"
                           name="checkoutMode"
@@ -432,27 +496,26 @@ const CheckoutComponent = () => {
                         />
                         Simulated Instant Checkout
                       </span>
-                      <Badge variant="secondary" className="text-[10px]">
-                        Demo
+                      <Badge className="border-transparent bg-amber-100 text-amber-800 text-[10px]">
+                        Demo Mode
                       </Badge>
                     </div>
-                    <p className="text-xs text-gray-500 pl-5">
-                      Simulated Demo Mode — No real charge. Immediately marks
-                      your order as paid.
+                    <p className="pl-5 text-xs text-muted-foreground">
+                      Instant test approval — no real charge.
                     </p>
                   </label>
 
                   <label
-                    className={`flex flex-col gap-1 p-3 rounded-lg border transition-colors ${
+                    className={`flex flex-col gap-1.5 rounded-xl border p-3.5 transition-colors ${
                       !isMidtransConfigured
-                        ? 'border-gray-200 bg-gray-50 opacity-60 cursor-not-allowed'
+                        ? 'border-border bg-muted/50 opacity-60 cursor-not-allowed'
                         : checkoutMode === 'midtrans_sandbox'
-                        ? 'border-primary bg-primary/5 cursor-pointer'
-                        : 'border-gray-200 cursor-pointer'
+                          ? 'border-primary bg-primary-soft/50 cursor-pointer'
+                          : 'border-border bg-card hover:bg-muted/40 cursor-pointer'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="flex items-center gap-2 text-sm font-medium">
+                      <span className="flex items-center gap-2 text-sm font-semibold text-foreground">
                         <input
                           type="radio"
                           name="checkoutMode"
@@ -462,23 +525,24 @@ const CheckoutComponent = () => {
                           onChange={() => setCheckoutMode('midtrans_sandbox')}
                           className="accent-primary"
                         />
-                        Midtrans Sandbox
+                        Midtrans Online Payment
                       </span>
-                      <Badge variant="outline" className="text-[10px]">
-                        Snap
+                      <Badge variant="organic" className="text-[10px]">
+                        Sandbox
                       </Badge>
                     </div>
-                    <p className="text-xs text-gray-500 pl-5">
+                    <p className="pl-5 text-xs text-muted-foreground">
                       {isMidtransConfigured
-                        ? 'Test virtual account, QRIS, or card via Midtrans Sandbox.'
+                        ? 'QRIS · Virtual Account · GoPay · Credit Card'
                         : 'Midtrans Sandbox key not configured in this environment.'}
                     </p>
                   </label>
                 </div>
               </CardContent>
-              <CardFooter className="flex flex-col gap-5">
+
+              <CardFooter className="flex flex-col gap-3 border-t border-border bg-muted/20 pt-5">
                 <Button
-                  className="w-full rounded-full"
+                  className="h-11 w-full rounded-full"
                   disabled={
                     isCreatingOrder ||
                     !form.formState.isValid ||
@@ -487,11 +551,18 @@ const CheckoutComponent = () => {
                   type="submit"
                 >
                   {isCreatingOrder ? (
-                    <RiLoader5Fill className="animate-spin w-7 h-7" />
+                    <PiSpinnerGap
+                      className="h-5 w-5 animate-spin"
+                      aria-hidden="true"
+                    />
                   ) : (
-                    'Proceed to Checkout'
+                    'Complete Order'
                   )}
                 </Button>
+                <p className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+                  <PiLockSimple className="h-3.5 w-3.5" aria-hidden="true" />
+                  256-bit encrypted checkout · Chilled courier from Kemang
+                </p>
               </CardFooter>
             </Card>
           </div>

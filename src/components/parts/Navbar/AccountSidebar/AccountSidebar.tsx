@@ -1,67 +1,78 @@
-import { GrPowerCycle } from 'react-icons/gr';
-import { IoMdExit, IoMdHeartEmpty } from 'react-icons/io';
-import { MdDashboard } from 'react-icons/md';
-import { PiGearSix, PiHandbag } from 'react-icons/pi';
+import {
+  PiClockCounterClockwise,
+  PiGearSix,
+  PiHandbag,
+  PiHeart,
+  PiSignOut,
+  PiSquaresFour,
+} from 'react-icons/pi';
 
 import { Link } from '@/components/parts/Link';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 
 export const navigationAccountLink = [
   {
-    name: 'Dasboard',
+    name: 'Dashboard',
     href: '/account/dashboard',
-    icon: <MdDashboard className="w-4 md:w-6 h-4 md:h-6" />,
+    icon: <PiSquaresFour className="h-5 w-5 shrink-0" aria-hidden="true" />,
   },
   {
     name: 'Order History',
     href: '/account/orders-history',
-    icon: <GrPowerCycle className="w-4 md:w-6 h-4 md:h-6" />,
+    icon: (
+      <PiClockCounterClockwise
+        className="h-5 w-5 shrink-0"
+        aria-hidden="true"
+      />
+    ),
   },
   {
     name: 'Wishlist',
     href: '/wishlist',
-    icon: <IoMdHeartEmpty className="w-4 md:w-6 h-4 md:h-6" />,
+    icon: <PiHeart className="h-5 w-5 shrink-0" aria-hidden="true" />,
   },
   {
     name: 'Shopping Cart',
     href: '/shopping-cart',
-    icon: <PiHandbag className="w-4 md:w-6 h-4 md:h-6" />,
+    icon: <PiHandbag className="h-5 w-5 shrink-0" aria-hidden="true" />,
   },
   {
     name: 'Settings',
     href: '/account/settings',
-    icon: <PiGearSix className="w-4 md:w-6 h-4 md:h-6" />,
+    icon: <PiGearSix className="h-5 w-5 shrink-0" aria-hidden="true" />,
   },
   {
     name: 'Logout',
     href: '/logout',
-    icon: <IoMdExit className="w-4 md:w-6 h-4 md:h-6" />,
+    icon: <PiSignOut className="h-5 w-5 shrink-0" aria-hidden="true" />,
   },
 ];
 
 const AccountSidebar = () => {
   return (
-    <aside className="w-full lg:w-[350px]">
-      <Card className="w-full rounded-md">
-        <CardHeader className="hidden lg:block">
-          <h1 className="font-semibold text-xl text-center lg:text-left">
-            Navigation
-          </h1>
+    <aside className="w-full shrink-0 lg:w-[260px]">
+      <Card className="w-full rounded-xl">
+        <CardHeader className="hidden border-b border-border pb-4 lg:block">
+          <h2 className="font-serif text-lg font-bold text-foreground">
+            Account
+          </h2>
         </CardHeader>
-        <CardContent className="flex flex-wrap lg:flex-col justify-center p-2 lg:p-0 gap-2 lg:gap-5">
-          {navigationAccountLink.map((link) => (
-            <Link
-              key={link.name}
-              href={link.href}
-              className="px-3 lg:px-5 py-2 text-gray-500 hover:text-gray-950 hover:bg-green-gray-100 
-              transition-colors ease-in-out duration-300"
-            >
-              <nav className="flex items-center gap-3 text-sm md:text-base">
+        <CardContent className="p-2 lg:p-3">
+          <nav
+            aria-label="Account navigation"
+            className="flex flex-wrap justify-center gap-1 lg:flex-col"
+          >
+            {navigationAccountLink.map((link) => (
+              <Link
+                key={link.name}
+                href={link.href}
+                className="flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-primary-soft hover:text-primary"
+              >
                 {link.icon}
-                {link.name}
-              </nav>
-            </Link>
-          ))}
+                <span>{link.name}</span>
+              </Link>
+            ))}
+          </nav>
         </CardContent>
       </Card>
     </aside>

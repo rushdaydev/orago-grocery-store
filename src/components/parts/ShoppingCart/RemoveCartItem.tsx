@@ -3,8 +3,7 @@
 import { FC } from 'react';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { MdClear } from 'react-icons/md';
-import { RiLoader5Fill } from 'react-icons/ri';
+import { PiSpinnerGap, PiTrash } from 'react-icons/pi';
 
 import { Button } from '@/components/ui/button';
 import { removeCartItem } from '@/repositories/cart';
@@ -31,15 +30,18 @@ const RemoveCartItem: FC<RemoveCartItemProps> = ({ productId }) => {
 
   return (
     <Button
+      type="button"
       variant="ghost"
       size="icon"
+      aria-label="Remove item"
+      className="h-8 w-8 shrink-0 text-muted-foreground hover:text-destructive"
       onClick={() => handleDeleteCartItem(productId)}
       disabled={isDeletePending}
     >
       {isDeletePending ? (
-        <RiLoader5Fill className="w-4 h-4 animate-spin" />
+        <PiSpinnerGap className="h-4 w-4 animate-spin" aria-hidden="true" />
       ) : (
-        <MdClear className="w-4 h-4" />
+        <PiTrash className="h-4 w-4" aria-hidden="true" />
       )}
     </Button>
   );
