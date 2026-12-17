@@ -1,3 +1,5 @@
+import { notFound } from 'next/navigation';
+
 import AdditionalProductDetail from '@/components/parts/Product/AdditionalProductDetail/AdditionalProductDetail';
 import CarouselProduct from '@/components/parts/Product/CarouselProduct';
 import ProductDetail from '@/components/parts/Product/ProductDetail';
@@ -10,11 +12,16 @@ type ProductDetailProps = {
 const ProductDetails = async ({ productSlug }: ProductDetailProps) => {
   const { data: product } = await getProductDetail(productSlug);
 
-  const categorySlug = product[0].attributes.categories.data[0].attributes.slug;
+  if (!product || product.length === 0) {
+    notFound();
+  }
 
-  const { data: relatedProductsResponse } = await getRelatedProducts(
-    categorySlug
-  );
+  const categorySlug =
+    product[0].attributes.categories.data[0]?.attributes.slug;
+
+  const relatedProductsResponse = categorySlug
+    ? (await getRelatedProducts(categorySlug)).data
+    : [];
 
   const relatedProducts = relatedProductsResponse.filter(
     (item) => item.id !== product[0].id
@@ -26,7 +33,7 @@ const ProductDetails = async ({ productSlug }: ProductDetailProps) => {
       <AdditionalProductDetail product={product[0]} />
       <CarouselProduct
         productList={relatedProducts}
-        title="Related Products"
+        title="Goes Well With"
         type="ProductPage"
       />
     </div>

@@ -1,10 +1,10 @@
 import Home from '@/components/pages/Home';
 import generateMetadata from '@/lib/metadata';
 
-export const revalidate = 300;
+export const dynamic = 'force-dynamic';
 
 export const metadata = generateMetadata(
-  { title: 'Best place for every oganic food' },
+  { title: 'Best place for every organic food' },
   { withSuffix: true }
 );
 

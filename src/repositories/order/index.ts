@@ -73,7 +73,7 @@ function mapOrderRowToDto(row: RawOrderRow): GetOrder {
         productName: item.product_name,
         quantity: item.quantity,
         price: Number(item.price),
-        image: item.image_url ?? '/logo.svg',
+        image: item.image_url ?? '/images/banner-2.webp',
         slug: item.slug ?? '',
       })),
       payment: {

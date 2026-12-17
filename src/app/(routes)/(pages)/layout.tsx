@@ -13,7 +13,7 @@ const Bottombar = dynamic(() => import('@/components/parts/Navbar/Bottombar'));
 
 const Layout = ({ children }: React.PropsWithChildren) => {
   return (
-    <main>
+    <main className="overflow-x-clip">
       <Header />
       <BreadcrumbPath />
       <section>{children}</section>

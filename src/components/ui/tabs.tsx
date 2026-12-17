@@ -30,14 +30,13 @@ const TabsTrigger = forwardRef<
   <TabsPrimitive.Trigger
     ref={ref}
     className={cn(
-      `inline-flex items-center justify-center 
+      `inline-flex cursor-pointer items-center justify-center 
       whitespace-nowrap px-3 py-2 text-sm 
       font-medium ring-offset-background 
-      transition-all border-b-gray-200 ease-in duration-300 focus-visible:outline-none focus-visible:ring-2 
+      transition-all border-b-2 border-transparent text-muted-foreground duration-200 focus-visible:outline-none focus-visible:ring-2 
       focus-visible:ring-ring focus-visible:ring-offset-2 
-      disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-background 
-      data-[state=active]:text-foreground data-[state=active]:border-b-2 border-b-2 
-      data-[state=active]:border-primary`,
+      disabled:pointer-events-none disabled:opacity-50 data-[state=active]:bg-transparent 
+      data-[state=active]:text-foreground data-[state=active]:border-primary`,
       className
     )}
     {...props}

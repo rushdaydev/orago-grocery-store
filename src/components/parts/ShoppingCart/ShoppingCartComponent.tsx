@@ -112,12 +112,12 @@ const ShoppingCartComponent = () => {
 
   if (!cartItems || cartItems.length === 0) {
     return (
-      <div className="flex flex-col items-center justify-center h-[50vh]">
-        <h1 className="text-base lg:text-xl font-medium text-center">
-          Your shopping cart is empty
-        </h1>
+      <div className="flex flex-col items-center justify-center h-[50vh] text-center">
+        <h2 className="font-serif text-xl font-semibold text-foreground lg:text-2xl">
+          Your basket is waiting for today&apos;s harvest.
+        </h2>
         <Link href="/shop">
-          <Button className="mt-5">Continue shopping</Button>
+          <Button className="mt-5 rounded-full px-6">Explore Harvest</Button>
         </Link>
       </div>
     );
@@ -143,32 +143,37 @@ const ShoppingCartComponent = () => {
               {cartItems?.map((item) => (
                 <TableRow key={item.id}>
                   <TableCell>
-                    <div className="flex items-center gap-5">
-                      <Image
-                        src={item.image}
-                        alt={item.name}
-                        width={80}
-                        height={80}
-                        className="hidden md:block"
-                      />
-                      <span>{item.name}</span>
+                    <div className="flex items-center gap-4">
+                      <div className="hidden h-16 w-16 shrink-0 items-center justify-center rounded-lg bg-surface-subtle p-1.5 md:flex">
+                        <Image
+                          src={item.image}
+                          alt={item.name}
+                          width={64}
+                          height={64}
+                          className="h-full w-full object-contain"
+                        />
+                      </div>
+                      <span className="font-medium text-foreground">
+                        {item.name}
+                      </span>
                     </div>
                   </TableCell>
                   <TableCell>
-                    <div className="flex flex-col sm:flex-row gap-1">
+                    <div className="flex flex-col sm:flex-row gap-1.5">
                       {item.sellingPrice && (
-                        <h2 className="text-xs sm:text-sm">
+                        <span className="tabular-price text-xs font-semibold sm:text-sm">
                           {formatCurrency(item.sellingPrice)}
-                        </h2>
+                        </span>
                       )}
 
-                      <h2
-                        className={` text-xs sm:text-sm ${
-                          item.sellingPrice && 'line-through text-gray-400'
+                      <span
+                        className={`tabular-price text-xs sm:text-sm ${
+                          item.sellingPrice &&
+                          'line-through text-muted-foreground'
                         }`}
                       >
                         {formatCurrency(item.actualPrice)}
-                      </h2>
+                      </span>
                     </div>
                   </TableCell>
                   <TableCell>
@@ -214,11 +219,11 @@ const ShoppingCartComponent = () => {
                     </div>
                   </TableCell>
                   <TableCell>
-                    <h2 className="text-sm font-medium">
+                    <span className="tabular-price text-sm font-semibold text-foreground">
                       {item.sellingPrice
                         ? formatCurrency(item.sellingPrice * item.quantity)
                         : formatCurrency(item.actualPrice * item.quantity)}
-                    </h2>
+                    </span>
                   </TableCell>
                   <TableCell className="text-center">
                     <RemoveCartItem productId={item.id} />
@@ -230,29 +235,31 @@ const ShoppingCartComponent = () => {
         </CardContent>
       </Card>
 
-      <Card className="w-full lg:w-[450px] h-fit">
-        <CardContent className="p-5">
-          <h1 className="text-base lg:text-xl font-semibold">Cart Total</h1>
-          <div className="flex flex-col gap-5 mt-5">
+      <Card className="w-full lg:w-[420px] h-fit shrink-0">
+        <CardContent className="p-6">
+          <h2 className="font-serif text-xl font-bold text-foreground">
+            Cart Total
+          </h2>
+          <div className="flex flex-col gap-4 mt-5">
             <div className="flex justify-between border-b border-border pb-3">
-              <span className="text-sm lg:text-base text-gray-500">
-                Subtotal:
-              </span>
-              <h2 className="text-sm font-medium">
+              <span className="text-sm text-muted-foreground">Subtotal:</span>
+              <span className="tabular-price text-sm font-semibold text-foreground">
                 {formatCurrency(totalPrice || 0)}
-              </h2>
+              </span>
             </div>
             <div className="flex justify-between border-b border-border pb-3">
-              <span className="text-sm lg:text-base text-gray-500">
-                Shipping:
+              <span className="text-sm text-muted-foreground">Shipping:</span>
+              <span className="text-sm font-semibold text-primary">
+                Calculated at checkout
               </span>
-              <h2 className="text-sm font-medium">Free</h2>
             </div>
-            <div className="flex justify-between pb-3">
-              <span className="text-sm lg:text-base text-gray-500">Total:</span>
-              <h2 className="text-sm font-medium">
+            <div className="flex justify-between pb-2">
+              <span className="text-sm font-semibold text-foreground">
+                Total:
+              </span>
+              <span className="tabular-price text-base font-bold text-primary">
                 {formatCurrency(totalPrice || 0)}
-              </h2>
+              </span>
             </div>
             <Link
               href="/shopping-cart/checkout"

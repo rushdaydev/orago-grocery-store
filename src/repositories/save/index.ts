@@ -8,11 +8,11 @@ import {
 } from './type';
 
 function extractImageUrls(imageUrls: unknown): string[] {
-  if (!Array.isArray(imageUrls)) return ['/logo.svg'];
+  if (!Array.isArray(imageUrls)) return ['/images/banner-2.webp'];
   const urls = imageUrls.filter(
     (item): item is string => typeof item === 'string' && item.length > 0
   );
-  return urls.length > 0 ? urls : ['/logo.svg'];
+  return urls.length > 0 ? urls : ['/images/banner-2.webp'];
 }
 
 export const saveProduct = async (payload: SaveProductPayload) => {

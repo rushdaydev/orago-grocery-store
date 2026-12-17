@@ -1,6 +1,6 @@
 'use client';
 import Image from 'next/image';
-import { IoMdHeartEmpty } from 'react-icons/io';
+import { PiHeart } from 'react-icons/pi';
 
 import { Link } from '@/components/parts/Link';
 import RemoveWishlistButton from '@/components/parts/Wishlist/RemoveWishlistButton';
@@ -28,7 +28,7 @@ const WishlistSidebar = ({ userId }: UserCartSidebarProps) => {
 
   const WishlistIcon = ({ className }: { className?: string }) => (
     <div className="relative flex">
-      <IoMdHeartEmpty className={cn('flex-1 w-8 h-8', className)} />
+      <PiHeart className={cn('h-6 w-6 text-foreground', className)} aria-hidden="true" />
 
       {savedProducts?.saves.length ? (
         <Badge
@@ -46,7 +46,7 @@ const WishlistSidebar = ({ userId }: UserCartSidebarProps) => {
       </SheetTrigger>
       <SheetContent className="flex flex-col justify-between">
         <SheetHeader className="flex justify-center items-center">
-          <IoMdHeartEmpty className="w-8 h-8" />
+          <PiHeart className="h-7 w-7 text-primary" aria-hidden="true" />
 
           <SheetTitle className="uppercase font-normal text-hover cursor-pointer">
             WIshlist

@@ -1,65 +1,105 @@
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 
-import { useRouter, useSearchParams } from 'next/navigation';
-import { MdClear } from 'react-icons/md';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { PiX } from 'react-icons/pi';
 
-import { Button } from '@/components/ui/button';
+import formatCurrency from '@/lib/currencyFormat';
 import { removeSearchParams } from '@/lib/url';
 
+const SORT_LABELS: Record<string, string> = {
+  popular: 'Most Popular',
+  desc: 'Newest',
+  asc: 'Oldest',
+  price_asc: 'Price: Low to High',
+  price_desc: 'Price: High to Low',
+};
+
+function formatFilterChipLabel(key: string, value: string): string {
+  switch (key) {
+    case 'type':
+      return value === 'Organic' ? 'Organic Only' : value;
+    case 'rating':
+      return `${value}★ & up`;
+    case 'maxPrice': {
+      const numeric = Number(value);
+      return Number.isFinite(numeric)
+        ? `Under ${formatCurrency(numeric)}`
+        : `Max ${value}`;
+    }
+    case 'minPrice': {
+      const numeric = Number(value);
+      return Number.isFinite(numeric)
+        ? `From ${formatCurrency(numeric)}`
+        : `Min ${value}`;
+    }
+    case 'sort':
+      return SORT_LABELS[value] ?? value;
+    case 'limit':
+      return `${value} per page`;
+    default:
+      return `${key}: ${value}`;
+  }
+}
+
 const ActiveFilter = ({
-  productCount,
+  productCount: _productCount,
 }: {
-  productCount: number | undefined;
+  productCount?: number;
 }) => {
   const router = useRouter();
-
+  const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  const query = searchParams.toString();
+  const activeEntries = useMemo(() => {
+    const entries: Array<{ key: string; label: string }> = [];
+    searchParams.forEach((value, key) => {
+      if (key === 'page' || !value) return;
+      entries.push({
+        key,
+        label: formatFilterChipLabel(key, value),
+      });
+    });
+    return entries;
+  }, [searchParams]);
 
   const handleRemoveFilter = useCallback(
-    (key: string | number) => {
-      const newParamsRemoved = removeSearchParams(searchParams, [key]);
-
-      router.push(`?${newParamsRemoved}`);
+    (key: string) => {
+      const next = removeSearchParams(searchParams, [key, 'page']);
+      const queryString = next.toString();
+      router.push(queryString ? `${pathname}?${queryString}` : pathname);
     },
-    [router, searchParams]
+    [pathname, router, searchParams]
   );
 
-  return (
-    <div className="flex justify-center sm:justify-between border-t border-b border-gray-200 mt-5 py-2">
-      <div className="flex flex-col sm:flex-row items-center gap-2">
-        <h2 className="text-sm text-gray-500 font-normal mr-5">
-          Active Filters:
-        </h2>
-        {query && (
-          <div className="flex items-center gap-2">
-            {query.split('&').map((item, index) => {
-              const [key, value] = item.split('=');
-              if (key === 'page') return null;
-              return (
-                <div key={index} className="flex items-center gap-1">
-                  <span className="text-sm font-medium capitalize">{key}:</span>
-                  <span className="text-sm font-medium">{value}</span>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="w-3 h-3"
-                    onClick={() => handleRemoveFilter(key)}
-                  >
-                    <MdClear />
-                  </Button>
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </div>
+  const handleClearAll = useCallback(() => {
+    router.push(pathname);
+  }, [pathname, router]);
 
-      <div className="sm:flex hidden gap-1 items-center">
-        <h2 className="text-sm font-semibold">{productCount}</h2>
-        <span className="text-sm text-gray-500 font-normal">Results found</span>
-      </div>
+  if (activeEntries.length === 0) {
+    return null;
+  }
+
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      {activeEntries.map((item) => (
+        <button
+          key={`${item.key}-${item.label}`}
+          type="button"
+          onClick={() => handleRemoveFilter(item.key)}
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-border bg-surface-subtle px-3.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-primary"
+        >
+          <span>{item.label}</span>
+          <PiX className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
+        </button>
+      ))}
+
+      <button
+        type="button"
+        onClick={handleClearAll}
+        className="cursor-pointer px-2 py-1 text-xs font-semibold text-accent hover:underline"
+      >
+        Clear all
+      </button>
     </div>
   );
 };

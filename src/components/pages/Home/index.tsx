@@ -1,50 +1,42 @@
 import dynamic from 'next/dynamic';
 
-import Feature from '@/components/parts/Feature/Feature';
-import HeroSlider from '@/components/parts/HeroSlider';
-import { getCategories } from '@/repositories/categories';
-import {
-  getBestRatingProducts,
-  getBestSellerProducts,
-  getHotDealsProducts,
-} from '@/repositories/products';
-import { getSlider } from '@/repositories/slider';
-
 const Banner = dynamic(() => import('@/components/parts/Banner'));
-const Branding = dynamic(() => import('@/components/parts/Branding'));
 const TopCategoryList = dynamic(
   () => import('@/components/parts/Category/TopCategoryList')
 );
-const CtaPromo = dynamic(() => import('@/components/parts/CtaPromo'));
-const CompanyFeature = dynamic(
-  () => import('@/components/parts/Feature/CompanyFeature')
-);
-const PartnershipCompany = dynamic(
-  () => import('@/components/parts/PartnershipCompany/PartnershipCompany')
-);
+const Feature = dynamic(() => import('@/components/parts/Feature/Feature'));
+const HeroSlider = dynamic(() => import('@/components/parts/HeroSlider'));
 const CarouselProduct = dynamic(
   () => import('@/components/parts/Product/CarouselProduct')
-);
-const HighlightProduct = dynamic(
-  () => import('@/components/parts/Product/HighlightProduct')
 );
 const Testimonial = dynamic(
   () => import('@/components/parts/Testimonial/Testimonial')
 );
+import { getCategories } from '@/repositories/categories';
+import {
+  getBestRatingProducts,
+  getBestSellerProducts,
+} from '@/repositories/products';
+import { getSlider } from '@/repositories/slider';
 
 const campaignData = [
   {
-    title: '100% Organic',
-    campaign: 'Fruits & Vegetables',
-    price: 10000,
-    cta: '/shop/vegetables',
+    title: 'WEEKLY CURATION',
+    campaign: 'The Kemang Harvest Box',
+    description:
+      '12 seasonal highland greens, root crops, and culinary herbs delivered every Tuesday morning.',
+    price: 185000,
+    cta: '/shop/organic-vegetables',
+    ctaLabel: 'Shop Harvest Box',
     imageUrl: 'bg-[url("/images/banner.webp")]',
   },
   {
-    title: 'Sale off the week',
-    campaign: 'Sales of the Year',
+    title: 'SMALL-BATCH PANTRY',
+    campaign: 'Raw Honey & Cold-Pressed Oils',
+    description:
+      'Single-origin Kalimantan forest honey, stone-milled flours, and organic botanicals.',
     cta: '/shop',
-    duration: 5,
+    ctaLabel: 'Explore Pantry',
     imageUrl: 'bg-[url("/images/banner-2.webp")]',
   },
 ];
@@ -55,71 +47,50 @@ const Home = async () => {
     categoryList,
     bestRatingProductList,
     bestSellerProductList,
-    hotDealsProductList,
   ] = await Promise.all([
     getSlider(),
     getCategories(),
     getBestRatingProducts(),
     getBestSellerProducts(),
-    getHotDealsProducts(),
   ]);
 
   return (
-    <>
+    <div className="space-y-16 pb-6 lg:space-y-24">
       <HeroSlider sliderList={sliderList.data} />
 
-      <Feature />
+      <TopCategoryList categoryList={categoryList.data} />
 
       <CarouselProduct
         productList={bestRatingProductList}
-        title="Popular Products"
+        title="Popular This Week"
+        subtitle="Morning arrivals from our partner highland growers."
       />
 
-      <section className="flex flex-col gap-8 md:gap-12 lg:py-5 mt-16 bg-gradient-to-b from-green-gray-50/40 to-white">
-        <TopCategoryList categoryList={categoryList.data} />
+      <Feature />
 
-        <Branding />
-      </section>
-
-      <CompanyFeature />
-
-      <section className="container grid grid-cols-1 md:grid-cols-2 gap-5">
-        {campaignData.map((item, index) => (
+      <section className="container grid grid-cols-1 gap-6 md:grid-cols-2">
+        {campaignData.map((item) => (
           <Banner
-            key={index}
+            key={item.campaign}
             title={item.title}
             campaign={item.campaign}
+            description={item.description}
             imageurl={item.imageUrl}
             price={item.price}
             cta={item.cta}
-            campaignDuration={item.duration}
+            ctaLabel={item.ctaLabel}
           />
         ))}
       </section>
 
       <CarouselProduct
         productList={bestSellerProductList}
-        title="Best Selling Products"
+        title="Best Selling Harvest"
+        subtitle="Customer favorites restocked daily."
       />
 
-      <section className="container grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5 mt-10 mb-10">
-        <HighlightProduct title="Hot Deals" productList={hotDealsProductList} />
-
-        <HighlightProduct
-          title="Top Rated Products"
-          productList={bestRatingProductList.slice(0, 3)}
-        />
-        <HighlightProduct
-          title="Best Seller"
-          productList={bestSellerProductList.slice(0, 3)}
-        />
-        <CtaPromo />
-      </section>
-
       <Testimonial />
-
-      <PartnershipCompany />
-    </>
+    </div>
   );
 };
 

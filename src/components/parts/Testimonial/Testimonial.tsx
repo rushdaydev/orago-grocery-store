@@ -1,30 +1,57 @@
-import Marquee from 'react-fast-marquee';
+import { PiQuotes } from 'react-icons/pi';
 
+import RatingStats from '@/components/parts/RatingStats';
+import UserAvatar from '@/components/parts/UserAvatar';
 import testimonial from '@/lib/constants/testimonial.json';
 
-import CardTestimonial from './CardTestimonial';
-
 const Testimonial = () => {
+  const featuredStories = testimonial.slice(0, 3);
+
   return (
-    <section className="container flex flex-col gap-8 py-12">
-      <div>
-        <h1 className="text-primary">Testimonial</h1>
-        <h2 className="md:text-4xl font-semibold">What Our Customers Say</h2>
+    <section className="container">
+      <div className="mb-8">
+        <p className="text-xs font-bold uppercase tracking-[0.16em] text-accent">
+          CUSTOMER STORIES
+        </p>
+        <h2 className="mt-1 font-serif text-2xl font-bold text-foreground md:text-3xl">
+          What Our Customers Say
+        </h2>
       </div>
 
-      <Marquee className="gap-7" gradient={true}>
-        <div className="flex gap-7">
-          {testimonial.map((item, index) => (
-            <CardTestimonial
-              key={index}
-              user={item.name}
-              role={item.role}
-              testimonial={item.testimonial}
-              rating={item.rating}
-            />
-          ))}
-        </div>
-      </Marquee>
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+        {featuredStories.map((item, index) => (
+          <article
+            key={index}
+            className="flex flex-col justify-between gap-6 rounded-2xl border border-border bg-surface-subtle p-6"
+          >
+            <div className="space-y-3">
+              <PiQuotes
+                className="h-7 w-7 text-primary/40"
+                aria-hidden="true"
+              />
+              <p className="text-sm leading-relaxed text-foreground">
+                &ldquo;{item.testimonial}&rdquo;
+              </p>
+            </div>
+
+            <div className="flex items-center justify-between gap-3 border-t border-border/80 pt-4">
+              <div className="flex items-center gap-3">
+                <UserAvatar userName={item.name} />
+                <div>
+                  <p className="text-sm font-semibold text-foreground">
+                    {item.name}
+                  </p>
+                  <p className="text-xs capitalize text-muted-foreground">
+                    {item.role}
+                  </p>
+                </div>
+              </div>
+
+              <RatingStats rating={item.rating} isHalfStar={true} />
+            </div>
+          </article>
+        ))}
+      </div>
     </section>
   );
 };

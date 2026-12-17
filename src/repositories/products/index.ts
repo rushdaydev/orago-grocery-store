@@ -68,11 +68,11 @@ const PRODUCT_LIST_INNER_CATEGORY_RELATIONS =
   'product_categories!inner(categories!inner(id, name, color, slug, icon_url, created_at, updated_at, published_at))';
 
 function extractImageUrls(imageUrls: unknown): string[] {
-  if (!Array.isArray(imageUrls)) return ['/logo.svg'];
+  if (!Array.isArray(imageUrls)) return ['/images/banner-2.webp'];
   const urls = imageUrls.filter(
     (item): item is string => typeof item === 'string' && item.length > 0
   );
-  return urls.length > 0 ? urls : ['/logo.svg'];
+  return urls.length > 0 ? urls : ['/images/banner-2.webp'];
 }
 
 function mapProductRowToDto(row: RawProductRow): Product {
@@ -218,6 +218,18 @@ export const getProducts = async (
     query = query.eq('slug', queryFilters.slug.$eq);
   }
 
+  if (queryFilters?.type?.$eq) {
+    query = query.eq('type', queryFilters.type.$eq);
+  }
+
+  if (typeof queryFilters?.sellingPrice?.$gte === 'number') {
+    query = query.gte('selling_price', queryFilters.sellingPrice.$gte);
+  }
+
+  if (typeof queryFilters?.sellingPrice?.$lte === 'number') {
+    query = query.lte('selling_price', queryFilters.sellingPrice.$lte);
+  }
+
   if (
     typeof queryFilters?.averageRating?.$gte === 'number' &&
     queryFilters.averageRating.$gte > 0
@@ -229,8 +241,18 @@ export const getProducts = async (
     query = query.eq('product_categories.categories.slug', categorySlug);
   }
 
-  const sortOrder = filters?.sort?.updatedAt?.toLowerCase() === 'asc';
-  query = query.order('updated_at', { ascending: sortOrder });
+  const sortKey = filters?.sort?.updatedAt?.toLowerCase();
+  if (sortKey === 'popular') {
+    query = query.order('total_selling', { ascending: false });
+  } else if (sortKey === 'price_asc') {
+    query = query.order('selling_price', { ascending: true });
+  } else if (sortKey === 'price_desc') {
+    query = query.order('selling_price', { ascending: false });
+  } else if (sortKey === 'asc') {
+    query = query.order('updated_at', { ascending: true });
+  } else {
+    query = query.order('updated_at', { ascending: false });
+  }
 
   const page = filters?.pagination?.page || 1;
   const pageSize = filters?.pagination?.pageSize || 12;
@@ -391,7 +413,7 @@ export const getBestRatingProducts = async (): Promise<Product[]> => {
     .gt('average_rating', 3)
     .not('published_at', 'is', null)
     .order('average_rating', { ascending: false })
-    .range(0, 4);
+    .range(0, 3);
 
   if (error) {
     throw new Error(error.message);
@@ -409,7 +431,7 @@ export const getBestSellerProducts = async (): Promise<Product[]> => {
     .select(`${PRODUCT_BASE_FIELDS}, ${PRODUCT_LIST_RELATIONS}`)
     .not('published_at', 'is', null)
     .order('total_selling', { ascending: false })
-    .range(0, 4);
+    .range(0, 3);
 
   if (error) {
     throw new Error(error.message);

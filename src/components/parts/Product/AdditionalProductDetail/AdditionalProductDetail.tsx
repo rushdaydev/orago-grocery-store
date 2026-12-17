@@ -10,40 +10,52 @@ type AdditionalProductDetailProps = {
 };
 
 const AdditionalProductDetail = ({ product }: AdditionalProductDetailProps) => {
-  return (
-    <Tabs defaultValue="descriptions" className="py-12">
-      <div className="flex flex-col justify-center">
-        <TabsList className="bg-transparent flex flex-wrap">
-          <TabsTrigger value="descriptions">Descriptions</TabsTrigger>
-          <TabsTrigger value="additionalInformation">
-            Additional Information
-          </TabsTrigger>
-          <TabsTrigger value="customerFeedback">Customer Feedback</TabsTrigger>
-        </TabsList>
-      </div>
+  const categorySlug =
+    product.attributes.categories.data[0]?.attributes.slug ?? '';
 
-      <div className="pt-16 md:py-10">
-        <TabsContent value="descriptions">
-          <AdditionalDescription
-            description={product.attributes.additionalDescription}
-            mrpPrice={product.attributes.mrp}
-            sellingPrice={product.attributes.sellingPrice}
-            type={product.attributes.type}
-          />
-        </TabsContent>
-        <TabsContent value="additionalInformation">
-          <AdditionalInformation
-            weight={product.attributes.itemQuantityType}
-            color={product.attributes.color}
-            type={product.attributes.type}
-            category={product.attributes.categories.data[0].attributes.name}
-          />
-        </TabsContent>
-        <TabsContent value="customerFeedback">
-          <CustomerFeedback productId={product.id} />
-        </TabsContent>
-      </div>
-    </Tabs>
+  return (
+    <section
+      id="product-tabs"
+      className="my-10 rounded-xl border border-border bg-card p-6 lg:p-8"
+    >
+      <Tabs defaultValue="descriptions">
+        <TabsList className="h-auto w-full justify-start gap-6 rounded-none border-b border-border bg-transparent p-0 flex-wrap">
+          <TabsTrigger value="descriptions" className="px-1 pb-3">
+            Description
+          </TabsTrigger>
+          <TabsTrigger value="additionalInformation" className="px-1 pb-3">
+            Nutrition &amp; Origin
+          </TabsTrigger>
+          <TabsTrigger value="customerFeedback" className="px-1 pb-3">
+            Customer Reviews ({product.attributes.ratings.data.length})
+          </TabsTrigger>
+        </TabsList>
+
+        <div className="pt-6">
+          <TabsContent value="descriptions">
+            <AdditionalDescription
+              description={product.attributes.additionalDescription}
+              categorySlug={categorySlug}
+              productName={product.attributes.name}
+              mrpPrice={product.attributes.mrp}
+              sellingPrice={product.attributes.sellingPrice}
+              type={product.attributes.type}
+            />
+          </TabsContent>
+          <TabsContent value="additionalInformation">
+            <AdditionalInformation
+              weight={product.attributes.itemQuantityType}
+              color={product.attributes.color}
+              type={product.attributes.type}
+              category={product.attributes.categories.data[0].attributes.name}
+            />
+          </TabsContent>
+          <TabsContent value="customerFeedback">
+            <CustomerFeedback productId={product.id} />
+          </TabsContent>
+        </div>
+      </Tabs>
+    </section>
   );
 };
 

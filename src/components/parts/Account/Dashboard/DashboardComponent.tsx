@@ -12,17 +12,17 @@ const DashboardComponent = () => {
       <div className="col-span-1 md:col-span-2">
         <Card>
           <CardHeader>
-            <span className="flex justify-between items-center">
-              <h1 className="font-medium text-sm md:text-lg">
-                Recent Orders History
-              </h1>
+            <div className="flex items-center justify-between">
+              <h2 className="font-serif text-xl font-bold text-foreground">
+                Recent Order History
+              </h2>
               <Link
                 href="/account/orders-history"
-                className="text-primary text-sm"
+                className="text-sm font-semibold text-primary hover:underline"
               >
                 View All
               </Link>
-            </span>
+            </div>
           </CardHeader>
           <CardContent>
             <OrderHistoryTable pageSize={6} pagination={false} />
