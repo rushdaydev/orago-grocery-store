@@ -4,7 +4,10 @@ import app from '@/config/app';
 
 import { GenerateMetadataOptions } from './types';
 
-const generateMetadata = (metadata?: Partial<Metadata>, options?: GenerateMetadataOptions): Metadata => {
+const generateMetadata = (
+  metadata?: Partial<Metadata>,
+  options?: GenerateMetadataOptions,
+): Metadata => {
   let title = metadata?.title ?? app.name;
   const description = metadata?.description ?? app.description;
 
@@ -23,8 +26,15 @@ const generateMetadata = (metadata?: Partial<Metadata>, options?: GenerateMetada
       title,
       description,
       type: 'website',
-      siteName: app.name
-    }
+      siteName: app.name,
+      images: metadata?.openGraph?.images ?? [
+        {
+          url: '/public/images/og-image.avif',
+          width: 1200,
+          height: 630,
+        },
+      ],
+    },
   };
 
   return metadataResult;
