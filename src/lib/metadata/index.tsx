@@ -21,7 +21,9 @@ const generateMetadata = (
     description,
     keywords: metadata?.keywords ?? app.keywords,
     applicationName: app.name,
-    metadataBase: metadata?.metadataBase ?? new URL('http://localhost:3000'),
+    metadataBase:
+      metadata?.metadataBase ??
+      new URL(process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000'),
     openGraph: {
       title,
       description,
