@@ -2,9 +2,7 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import { useForm } from 'react-hook-form';
-import { FiSearch } from 'react-icons/fi';
-import { MdClear } from 'react-icons/md';
-import { RiLoader5Fill } from 'react-icons/ri';
+import { PiMagnifyingGlass, PiSpinnerGap, PiX } from 'react-icons/pi';
 import { useDebounce } from 'use-debounce';
 
 import { Button } from '@/components/ui/button';
@@ -19,12 +17,12 @@ type SearchbarProps = {
 };
 
 const recommendedSearches = [
-  'Steak',
-  'Chicken',
-  'Pasta',
-  'Raw',
-  'Meat',
-  'Salmon',
+  'Spinach',
+  'Kale',
+  'Tomato',
+  'Avocado',
+  'Carrot',
+  'Apple',
 ];
 
 const Searchbar = ({ className }: SearchbarProps) => {
@@ -71,8 +69,8 @@ const Searchbar = ({ className }: SearchbarProps) => {
         onClick={() => setFocus(true)}
       >
         <Input
-          className="pl-9"
-          placeholder="Search..."
+          className="rounded-full bg-card pl-10 pr-10 border-border text-sm"
+          placeholder="Search organic produce, pantry..."
           value={searchValue}
           autoComplete="off"
           {...register('search')}
@@ -82,16 +80,23 @@ const Searchbar = ({ className }: SearchbarProps) => {
             size="icon"
             variant="ghost"
             type="button"
+            aria-label="Clear search"
             onClick={handleClearSearch}
-            className="absolute right-0 top-0 m-2.5 h-4 w-4 text-muted-foreground cursor-pointer"
+            className="absolute right-1.5 top-1/2 -translate-y-1/2 h-7 w-7 rounded-full text-muted-foreground hover:text-foreground"
           >
-            <MdClear />
+            <PiX className="h-4 w-4" aria-hidden="true" />
           </Button>
         ) : null}
-        <FiSearch className="absolute left-0 top-0 m-2.5 h-4 w-4 text-muted-foreground" />
+        <PiMagnifyingGlass
+          className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"
+          aria-hidden="true"
+        />
 
         {shouldShowSearchResult && isPending ? (
-          <RiLoader5Fill className="absolute right-0 top-0 m-2.5 h-4 w-4 text-muted-foreground animate-spin" />
+          <PiSpinnerGap
+            className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-primary animate-spin"
+            aria-hidden="true"
+          />
         ) : null}
 
         {shouldShowSearchResult ? (
@@ -100,24 +105,27 @@ const Searchbar = ({ className }: SearchbarProps) => {
             products={products?.data}
           />
         ) : focus ? (
-          <div className="absolute grid w-full z-50 mt-2">
-            <div className="grid bg-white shadow-md ">
-              <span className="flex justify-between p-3">
-                <h2 className="uppercase font-medium">recommended for you</h2>
-              </span>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3 p-4">
+          <div className="absolute left-0 right-0 z-50 mt-2">
+            <div className="rounded-xl border border-border bg-card p-4 shadow-editorial">
+              <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                Popular Searches
+              </p>
+              <div className="flex flex-wrap gap-2">
                 {recommendedSearches.map((search) => (
-                  <span key={search} className="">
-                    <Button
-                      variant="ghost"
-                      type="button"
-                      className="text-lg text-start  flex items-center gap-3"
-                      onClick={() => setSearchValue(search)}
-                    >
-                      <FiSearch className="h-4 w-4 text-muted-foreground" />
-                      {search}
-                    </Button>
-                  </span>
+                  <Button
+                    key={search}
+                    variant="outline"
+                    size="sm"
+                    type="button"
+                    className="rounded-full gap-1.5"
+                    onClick={() => setSearchValue(search)}
+                  >
+                    <PiMagnifyingGlass
+                      className="h-3.5 w-3.5 text-muted-foreground"
+                      aria-hidden="true"
+                    />
+                    {search}
+                  </Button>
                 ))}
               </div>
             </div>

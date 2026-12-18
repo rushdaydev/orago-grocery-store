@@ -42,6 +42,13 @@ const ForgotPasswordForm = () => {
 
       form.reset();
     },
+    onError: (error: Error) => {
+      toast({
+        title: 'Error',
+        description: error.message || 'Failed to send reset link.',
+        variant: 'destructive',
+      });
+    },
   });
 
   const { isPending: isSendingEmail } = forgotPasswordMutation;

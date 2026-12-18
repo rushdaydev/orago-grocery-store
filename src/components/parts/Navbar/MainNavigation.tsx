@@ -4,38 +4,43 @@ import Searchbar from '@/components/parts/LiveSearch/Searchbar';
 import LogoCompany from '@/components/parts/LogoCompany';
 import ShoppingCartSidebar from '@/components/parts/ShoppingCart/ShoppingCartSidebar';
 import WishlistSidebar from '@/components/parts/Wishlist/WishlistSidebar';
+import { useAuth } from '@/context/useAuth';
 
+import { NavigationDesktopMenu } from './NavigationDesktopMenu';
 import MobileSidebar from './Sidebar/MobileSidebar/MobileSidebar';
 import UserSidebar from './Sidebar/UserSidebar/UserSidebar';
 
-export type UserAccountProps = {
-  id: number;
-  name: string;
-  email: string;
-  jwt: string;
-};
+const MainNavigation = () => {
+  const { user } = useAuth();
 
-const MainNavigation = ({ user }: { user: UserAccountProps | undefined }) => {
   return (
-    <div className="flex justify-between items-center container py-4 bg-background">
-      <MobileSidebar />
+    <div className="container w-full">
+      <div className="flex items-center justify-between gap-2 py-2.5 sm:py-3.5 lg:gap-6">
+        <div className="flex items-center gap-2 lg:gap-6">
+          <MobileSidebar />
 
-      <LogoCompany className="hidden lg:block" />
+          <LogoCompany className="hidden sm:inline-flex" />
 
-      <div className="w-full lg:w-1/2 px-3">
-        <Searchbar className="" />
-      </div>
+          <NavigationDesktopMenu className="hidden lg:flex" />
+        </div>
 
-      <div className="flex items-center">
-        <div className="flex gap-2 items-center lg:divide-x-2">
+        <LogoCompany className="sm:hidden" />
+
+        <div className="hidden flex-1 max-w-md sm:block lg:max-w-lg">
+          <Searchbar />
+        </div>
+
+        <div className="flex items-center gap-2 sm:gap-3">
           <WishlistSidebar userId={user?.id} />
 
-          <div className="flex pl-2 gap-3">
-            <ShoppingCartSidebar userId={user?.id} />
+          <UserSidebar className="hidden lg:inline-flex" />
 
-            <UserSidebar className="hidden lg:block" />
-          </div>
+          <ShoppingCartSidebar userId={user?.id} />
         </div>
+      </div>
+
+      <div className="pb-3 sm:hidden">
+        <Searchbar />
       </div>
     </div>
   );

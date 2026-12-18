@@ -1,9 +1,6 @@
 import { Image } from '@/types/image';
 import { SuccessResponseData } from '@/types/response';
 
-// eslint-disable-next-line import-alias/import-alias
-import { Product } from '../products/types';
-
 export type Categories = {
   id: number;
   attributes: {
@@ -15,7 +12,7 @@ export type Categories = {
     publishedAt: string;
     icon: Image;
     products: {
-      data: Product[];
+      data: { id: number }[];
     };
   };
 };

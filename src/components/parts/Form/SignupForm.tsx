@@ -4,7 +4,6 @@ import { useCallback } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
-import { signIn } from 'next-auth/react';
 import { useForm } from 'react-hook-form';
 import { RiLoader5Fill } from 'react-icons/ri';
 import { z } from 'zod';
@@ -22,7 +21,7 @@ import { Input } from '@/components/ui/input';
 import { PasswordInput } from '@/components/ui/password-input';
 import { Separator } from '@/components/ui/separator';
 import { useToast } from '@/components/ui/use-toast';
-import { setAccessToken } from '@/lib/cookies';
+import { useAuth } from '@/context/useAuth';
 import { signUpValidation } from '@/lib/validation';
 import { register } from '@/repositories/auth';
 
@@ -33,6 +32,8 @@ const SignupForm = ({ buttonVariant, rounded }: AuthFormProps) => {
   const { toast } = useToast();
 
   const router = useRouter();
+
+  const { refreshSession } = useAuth();
 
   const form = useForm<z.infer<typeof signUpValidation>>({
     resolver: zodResolver(signUpValidation),
@@ -48,33 +49,30 @@ const SignupForm = ({ buttonVariant, rounded }: AuthFormProps) => {
   const registerMutation = useMutation({
     mutationFn: register,
     onSuccess: async (data) => {
-      const { user, jwt: accessToken } = data;
-
-      const signInResponse = await signIn('credentials', {
-        redirect: false,
-        id: user.id,
-        name: user.fullName,
-        email: user.email,
-        jwt: accessToken,
-        provider: 'credentials',
-      });
-
-      if (signInResponse?.error) {
+      if (data.requiresEmailConfirmation) {
         toast({
-          title: 'Error',
-          description: signInResponse.error,
+          title: 'Account Created',
+          description:
+            'Please check your email to verify your account before signing in.',
         });
         return;
       }
+
+      await refreshSession();
 
       toast({
         title: 'Success',
         description: 'Account Created Successfully',
       });
 
-      setAccessToken(accessToken);
-
       router.refresh();
+    },
+    onError: (error: Error) => {
+      toast({
+        title: 'Error',
+        description: error.message || 'Failed to create account.',
+        variant: 'destructive',
+      });
     },
   });
 

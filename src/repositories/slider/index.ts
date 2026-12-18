@@ -1,15 +1,38 @@
-import fetcher from '@/lib/fetcher';
+import { createSupabasePublicClient } from '@/lib/supabase/public';
 
-import { getSliderResponse } from './types';
+import { getSliderResponse, Slider } from './types';
 
-export const getSlider = async () => {
-  const response = await fetcher<getSliderResponse>({
-    url: '/sliders',
-    query: 'populate=*',
-    next: {
-      revalidate: 60 * 60 * 24 * 7,
+export const getSlider = async (): Promise<getSliderResponse> => {
+  const supabase = createSupabasePublicClient();
+
+  const { data, error } = await supabase
+    .from('sliders')
+    .select('id, campaign_name, description, url, type, image_url')
+    .not('published_at', 'is', null)
+    .order('id', { ascending: true });
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  const mapped: Slider[] = (data ?? []).map((row) => ({
+    id: row.id,
+    attributes: {
+      campaignName: row.campaign_name,
+      description: row.description ?? '',
+      url: row.url ?? '/shop',
+      type: row.type,
+      image: {
+        data: {
+          id: row.id,
+          attributes: {
+            name: row.campaign_name,
+            url: row.image_url ?? '',
+          },
+        },
+      },
     },
-  });
+  }));
 
-  return response;
+  return { data: mapped };
 };

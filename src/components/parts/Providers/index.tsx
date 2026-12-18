@@ -4,22 +4,21 @@ import { useState } from 'react';
 
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 // import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
-import { SessionProvider } from 'next-auth/react';
 
-import { ProductsProvider } from '@/context/useProducts';
+import { AuthProvider } from '@/context/useAuth';
 import { queryClientConfig } from '@/lib/queryClient';
 
 const Providers = ({ children }: React.PropsWithChildren) => {
   const [queryClient] = useState(() => new QueryClient(queryClientConfig));
 
   return (
-    <SessionProvider>
+    <AuthProvider>
       <QueryClientProvider client={queryClient}>
-        <ProductsProvider>{children}</ProductsProvider>
+        {children}
 
         {/* <ReactQueryDevtools /> */}
       </QueryClientProvider>
-    </SessionProvider>
+    </AuthProvider>
   );
 };
 

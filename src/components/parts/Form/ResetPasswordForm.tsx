@@ -51,6 +51,13 @@ const ResetPasswordForm = () => {
         router.push('/login');
       }, 1000);
     },
+    onError: (error: Error) => {
+      toast({
+        title: 'Error',
+        description: error.message || 'Failed to reset password.',
+        variant: 'destructive',
+      });
+    },
   });
 
   const { isPending: isUpdatingPassword } = resetPasswordMutation;

@@ -5,7 +5,6 @@ import { useCallback } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation';
-import { signIn, useSession } from 'next-auth/react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
@@ -21,16 +20,19 @@ import {
 } from '@/components/ui/form';
 import { PasswordInput } from '@/components/ui/password-input';
 import { useToast } from '@/components/ui/use-toast';
-import { setAccessToken } from '@/lib/cookies';
+import { useAuth } from '@/context/useAuth';
 import { passwordUpdateValidation } from '@/lib/validation';
 import { changePassword } from '@/repositories/auth';
 
 const ChangePasswordForm = () => {
-  const { data: session } = useSession();
+  const { user } = useAuth();
 
   const { toast } = useToast();
 
   const router = useRouter();
+
+  const isEmailProvider =
+    user?.provider === 'email' || user?.provider === 'credentials';
 
   const form = useForm<z.infer<typeof passwordUpdateValidation>>({
     resolver: zodResolver(passwordUpdateValidation),
@@ -43,25 +45,7 @@ const ChangePasswordForm = () => {
 
   const changePasswordMutation = useMutation({
     mutationFn: changePassword,
-    onSuccess: async (data) => {
-      const { user, jwt: accessToken } = data;
-
-      const signInResponse = await signIn('credentials', {
-        redirect: false,
-        id: user.id,
-        name: user.fullName,
-        email: user.email,
-        jwt: accessToken,
-      });
-
-      if (signInResponse?.error) {
-        toast({
-          title: 'Error',
-          description: signInResponse.error,
-        });
-        return;
-      }
-
+    onSuccess: async () => {
       form.reset();
 
       toast({
@@ -69,9 +53,14 @@ const ChangePasswordForm = () => {
         description: 'Password changed successfully!',
       });
 
-      setAccessToken(accessToken);
-
       router.refresh();
+    },
+    onError: (error: Error) => {
+      toast({
+        title: 'Error',
+        description: error.message || 'Failed to change password.',
+        variant: 'destructive',
+      });
     },
   });
 
@@ -87,9 +76,9 @@ const ChangePasswordForm = () => {
       <Card>
         <CardHeader className="border-b border-border">
           <h1 className="font-semibold">Change Password</h1>
-          {session?.user.provider !== 'credentials' && (
+          {user && !isEmailProvider && (
             <p className="text-sm text-gray-500">
-              {`You are currently logged in with ${session?.user.provider}. You can only change
+              {`You are currently logged in with ${user.provider}. You can only change
               your password if you have signed up with an email and password.`}
             </p>
           )}
@@ -113,7 +102,7 @@ const ChangePasswordForm = () => {
                       <FormControl>
                         <PasswordInput
                           placeholder="Enter Current Password"
-                          disabled={session?.user.provider !== 'credentials'}
+                          disabled={!isEmailProvider}
                           {...field}
                         />
                       </FormControl>
@@ -135,7 +124,7 @@ const ChangePasswordForm = () => {
                         <FormControl>
                           <PasswordInput
                             placeholder="Enter New Password"
-                            disabled={session?.user.provider !== 'credentials'}
+                            disabled={!isEmailProvider}
                             {...field}
                           />
                         </FormControl>
@@ -155,7 +144,7 @@ const ChangePasswordForm = () => {
                         <FormControl>
                           <PasswordInput
                             placeholder="Confirm New Password"
-                            disabled={session?.user.provider !== 'credentials'}
+                            disabled={!isEmailProvider}
                             {...field}
                           />
                         </FormControl>
@@ -168,7 +157,7 @@ const ChangePasswordForm = () => {
                 <Button
                   type="submit"
                   className="w-full md:w-fit rounded-full"
-                  disabled={session?.user.provider !== 'credentials'}
+                  disabled={!isEmailProvider || changePasswordMutation.isPending}
                 >
                   Change Password
                 </Button>

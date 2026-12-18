@@ -10,6 +10,8 @@ type OrderItemPayload = {
   slug: string;
 };
 
+export type CheckoutMode = 'simulated' | 'midtrans_sandbox';
+
 export type OrderPayload = {
   firstName: string;
   lastName: string;
@@ -20,7 +22,8 @@ export type OrderPayload = {
   email: string;
   phone: string;
   totalOrderAmount: number | undefined;
-  userId: number;
+  userId: string;
+  checkoutMode?: CheckoutMode;
   orderItemList: OrderItemPayload[];
 };
 
@@ -35,14 +38,17 @@ export type CreateOrderResponse = {
   id: number;
   token: string;
   redirect_url: string;
+  mode?: CheckoutMode;
+  paymentStatus?: string;
 };
 
 export type GetOrder = {
   id: number;
-  attributes: Omit<OrderPayload, 'userId' | 'orderItemList'> & {
+  attributes: Omit<OrderPayload, 'userId' | 'orderItemList' | 'checkoutMode'> & {
     paymentStatus: string;
     paymentMethod: string;
     orderStatus: string;
+    checkoutMode: string;
     createdAt: string;
     updatedAt: string;
     orderItemList: Omit<OrderItemPayload, 'product'>[];
@@ -54,7 +60,7 @@ export type GetOrder = {
           paymentMethod: string;
           redirect_url: string;
         };
-      };
+      } | null;
     };
   };
 };

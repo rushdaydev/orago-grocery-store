@@ -1,122 +1,147 @@
-import fetcher from '@/lib/fetcher';
-import { queryGenerator } from '@/lib/queryGenerator';
+import { createSupabaseBrowserClient } from '@/lib/supabase/client';
 
 import {
+  CartItem,
+  CartItemSummary,
   CartPayload,
-  FindCartItemResponse,
-  GetCartItemsResponse,
   UpdateCartPayload,
 } from './types';
 
-export const addToCart = async (payload: CartPayload) => {
-  const data = {
-    quantity: payload.quantity,
-    amount: payload.amount,
-    product: payload.productId,
-    productId: payload.productId,
-    userId: +payload.userId,
-    users_permissions_user: +payload.userId,
-  };
+function getFirstImageUrl(imageUrls: unknown): string {
+  if (!Array.isArray(imageUrls)) return '/images/banner-2.webp';
+  const first = imageUrls.find(
+    (item): item is string => typeof item === 'string' && item.length > 0
+  );
+  return first ?? '/images/banner-2.webp';
+}
 
-  const userItem = await findCartItem(payload.userId, payload.productId);
-
-  if (userItem) {
-    const updatedCartData = {
-      cartId: userItem.id,
-      quantity: userItem.attributes.quantity + payload.quantity,
-      amount: userItem.attributes.amount + payload.amount,
-    };
-
-    return await updateCart(updatedCartData);
-  }
-
-  const response = await fetcher({
-    url: '/user-carts',
-    method: 'POST',
-    body: JSON.stringify({ data }),
-  });
-
-  return response;
-};
-
-export const findCartItem = async (userId: number, productId: number) => {
+export const findCartItem = async (
+  userId: string,
+  productId: number
+): Promise<CartItem | null> => {
   if (!userId) return null;
 
-  const response = await fetcher<FindCartItemResponse>({
-    url: `/user-carts`,
-    query: `filters[userId][$eq]=${userId}
-    &filters[productId][$eq]=${productId}`,
-  });
+  const supabase = createSupabaseBrowserClient();
 
-  const cartItem = response.data[0];
+  const { data, error } = await supabase
+    .from('user_carts')
+    .select('id, quantity, amount, user_id, product_id')
+    .eq('user_id', userId)
+    .eq('product_id', productId)
+    .maybeSingle();
 
-  return cartItem;
+  if (error || !data) return null;
+
+  return {
+    id: data.id,
+    attributes: {
+      quantity: data.quantity,
+      amount: Number(data.amount),
+      userId: data.user_id,
+      productId: data.product_id,
+    },
+  };
 };
 
 export const updateCart = async (payload: UpdateCartPayload) => {
-  const data = {
-    quantity: payload.quantity,
-    amount: payload.amount,
-  };
+  const supabase = createSupabaseBrowserClient();
 
-  const response = await fetcher({
-    url: `/user-carts/${payload.cartId}`,
-    method: 'PUT',
-    body: JSON.stringify({ data }),
-  });
-  return response;
+  const { data, error } = await supabase
+    .from('user_carts')
+    .update({
+      quantity: payload.quantity,
+      amount: payload.amount,
+    })
+    .eq('id', payload.cartId)
+    .select('id')
+    .single();
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  return data;
 };
 
-export const getCartItems = async (userId: number | undefined) => {
+export const addToCart = async (payload: CartPayload) => {
+  const supabase = createSupabaseBrowserClient();
+
+  const existingItem = await findCartItem(payload.userId, payload.productId);
+
+  if (existingItem) {
+    return updateCart({
+      cartId: existingItem.id,
+      quantity: existingItem.attributes.quantity + payload.quantity,
+      amount: existingItem.attributes.amount + payload.amount,
+    });
+  }
+
+  const { data, error } = await supabase
+    .from('user_carts')
+    .insert({
+      user_id: payload.userId,
+      product_id: payload.productId,
+      quantity: payload.quantity,
+      amount: payload.amount,
+    })
+    .select('id')
+    .single();
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  return data;
+};
+
+export const getCartItems = async (
+  userId: string | undefined
+): Promise<CartItemSummary[]> => {
   if (!userId) return [];
 
-  const response = await fetcher<GetCartItemsResponse>({
-    url: `/user-carts`,
-    query: queryGenerator({
-      filters: {
-        userId: {
-          $eq: userId,
-        },
-      },
-      populate: {
-        product: {
-          populate: {
-            image: {
-              fields: ['formats'],
-            },
-          },
-        },
-      },
-      sort: {
-        createdAt: 'desc',
-      },
-    }),
-  });
+  const supabase = createSupabaseBrowserClient();
 
-  const itemCartList = response.data.map((item) => {
-    return {
-      id: item.id,
-      name: item.attributes.product.data.attributes.name,
-      slug: item.attributes.product.data.attributes.slug,
-      quantity: item.attributes.quantity,
-      amount: item.attributes.amount,
-      product: item.attributes.product.data.id,
-      sellingPrice: item.attributes.product.data.attributes.sellingPrice,
-      actualPrice: +item.attributes.product.data.attributes.mrp,
-      image:
-        item.attributes.product.data.attributes.image.data[0].attributes.formats
-          .thumbnail.url,
-    };
-  });
+  const { data, error } = await supabase
+    .from('user_carts')
+    .select(
+      'id, quantity, amount, product_id, products(id, name, slug, selling_price, mrp, image_urls)'
+    )
+    .eq('user_id', userId)
+    .order('created_at', { ascending: false });
 
-  return itemCartList;
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  return (data ?? [])
+    .filter((row) => row.products !== null)
+    .map((row) => {
+      const product = row.products!;
+      return {
+        id: row.id,
+        name: product.name,
+        slug: product.slug,
+        quantity: row.quantity,
+        amount: Number(row.amount),
+        product: product.id,
+        sellingPrice: Number(product.selling_price),
+        actualPrice: Number(product.mrp),
+        image: getFirstImageUrl(product.image_urls),
+      };
+    });
 };
 
 export const removeCartItem = async (cartId: number) => {
-  const response = await fetcher({
-    url: `/user-carts/${cartId}`,
-    method: 'DELETE',
-  });
+  const supabase = createSupabaseBrowserClient();
 
-  return response;
+  const { error } = await supabase
+    .from('user_carts')
+    .delete()
+    .eq('id', cartId);
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  return { id: cartId };
 };

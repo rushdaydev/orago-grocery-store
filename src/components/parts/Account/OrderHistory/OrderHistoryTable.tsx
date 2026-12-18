@@ -2,8 +2,7 @@
 import { FC, useEffect } from 'react';
 
 import { useRouter } from 'next/navigation';
-import { useSession } from 'next-auth/react';
-import { RiLoader5Fill } from 'react-icons/ri';
+import { PiSpinnerGap } from 'react-icons/pi';
 
 import { Link } from '@/components/parts/Link';
 import Pagination from '@/components/parts/Pagination';
@@ -17,8 +16,13 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
+import { useAuth } from '@/context/useAuth';
 import { useSnapPay } from '@/hooks/useSnapPay';
-import { clientKey, snapUrl } from '@/lib/constants/midtrans';
+import {
+  clientKey,
+  isMidtransConfigured,
+  snapUrl,
+} from '@/lib/constants/midtrans';
 import { ORDER_STATUS } from '@/lib/constants/orders';
 import formatCurrency from '@/lib/currencyFormat';
 import { formatDate } from '@/lib/formatDate';
@@ -40,14 +44,14 @@ const OrderHistoryTable: FC<OrderHistoryTableProps> = ({
   pageSize,
   pagination = true,
 }) => {
-  const { data: session } = useSession();
+  const { user } = useAuth();
 
   const { snapPay } = useSnapPay();
 
   const router = useRouter();
 
   const { data: ordersResponse, isPending: isloadingOrders } = useGetOrders(
-    session?.user?.id,
+    user?.id,
     currentPage,
     pageSize
   );
@@ -60,16 +64,20 @@ const OrderHistoryTable: FC<OrderHistoryTableProps> = ({
   const orders = ordersResponse?.data;
 
   useEffect(() => {
+    if (!isMidtransConfigured) return;
+
     const script = document.createElement('script');
 
-    script.src = snapUrl || '';
-    script.setAttribute('data-client-key', clientKey || '');
+    script.src = snapUrl;
+    script.setAttribute('data-client-key', clientKey);
     script.async = true;
 
     document.body.appendChild(script);
 
     return () => {
-      document.body.removeChild(script);
+      if (document.body.contains(script)) {
+        document.body.removeChild(script);
+      }
     };
   }, []);
 
@@ -102,9 +110,9 @@ const OrderHistoryTable: FC<OrderHistoryTableProps> = ({
   const statusVariant = (status: string) => {
     switch (status) {
       case ORDER_STATUS.PAID:
-        return 'bg-primary/10 text-primary';
+        return 'bg-primary-soft text-primary';
       default:
-        return 'bg-destructive/10 text-destructive';
+        return 'bg-accent/15 text-accent';
     }
   };
 
@@ -112,18 +120,19 @@ const OrderHistoryTable: FC<OrderHistoryTableProps> = ({
     <div>
       {isloadingOrders && (
         <div className="flex items-center justify-center h-[300px]">
-          <RiLoader5Fill className="animate-spin h-16 w-16 text-primary" />
+          <PiSpinnerGap
+            className="animate-spin h-10 w-10 text-primary"
+            aria-hidden="true"
+          />
         </div>
       )}
       {!isloadingOrders && (
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="">Order ID</TableHead>
-              <TableHead className="hidden md:flex justify-start items-center">
-                Date
-              </TableHead>
-              <TableHead className="">Amount</TableHead>
+              <TableHead>Order ID</TableHead>
+              <TableHead className="hidden md:table-cell">Date</TableHead>
+              <TableHead>Amount</TableHead>
               <TableHead className="text-center">Status</TableHead>
               <TableHead className="text-end">Action</TableHead>
             </TableRow>
@@ -131,47 +140,51 @@ const OrderHistoryTable: FC<OrderHistoryTableProps> = ({
           <TableBody>
             {orders?.length === 0 && (
               <TableRow>
-                <TableCell colSpan={5} className="text-center">
+                <TableCell
+                  colSpan={5}
+                  className="py-8 text-center text-muted-foreground"
+                >
                   You have no orders yet
                 </TableCell>
               </TableRow>
             )}
             {orders?.map((order) => (
               <TableRow key={order.id}>
-                <TableCell className="font-medium">#{order.id}</TableCell>
-                <TableCell className="font-medium hidden md:block">
+                <TableCell className="font-semibold">#{order.id}</TableCell>
+                <TableCell className="hidden md:table-cell text-muted-foreground">
                   {formatDate(order.attributes.createdAt)}
                 </TableCell>
                 <TableCell className="w-fit">
-                  <div className="flex gap-1">
-                    <span className="font-medium">
+                  <div className="flex items-center gap-1.5">
+                    <span className="tabular-price font-semibold">
                       {formatCurrency(order.attributes.totalOrderAmount || 0)}
                     </span>
-                    <span className="hidden md:block text-gray-500">
-                      ({order.attributes.orderItemList.length} Products)
+                    <span className="hidden md:inline text-xs text-muted-foreground">
+                      ({order.attributes.orderItemList.length} items)
                     </span>
                   </div>
                 </TableCell>
                 <TableCell className="text-center">
                   <span>
-                    {order.attributes.paymentStatus === 'UNPAID' ? (
+                    {order.attributes.paymentStatus === 'UNPAID' &&
+                    order.attributes.payment.data?.attributes.token ? (
                       <Button
                         onClick={() =>
                           handleSnapPay(
-                            order.attributes.payment.data.attributes.token,
+                            order.attributes.payment.data!.attributes.token,
                             order.id
                           )
                         }
-                        className="rounded-full text-[12px]"
+                        className="rounded-full text-xs"
                         size="sm"
                       >
-                        Waiting for Payment
+                        Complete Payment
                       </Button>
                     ) : (
                       <div>
                         {order.attributes.paymentStatus ? (
                           <span
-                            className={`px-5 py-1 font-medium rounded-full text-[12px] ${statusVariant(
+                            className={`inline-flex px-3 py-1 font-semibold rounded-full text-xs ${statusVariant(
                               order.attributes.paymentStatus
                             )}`}
                           >
@@ -185,7 +198,7 @@ const OrderHistoryTable: FC<OrderHistoryTableProps> = ({
                 <TableCell className="text-right">
                   <Link
                     href={`/account/orders-history/${order.id}`}
-                    className="text-primary"
+                    className="font-semibold text-primary hover:underline"
                   >
                     Details
                   </Link>

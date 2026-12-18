@@ -4,27 +4,30 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 240 10% 3.9%;
+    --background: 45 29% 97%;
+    --foreground: 140 5% 12%;
     --card: 0 0% 100%;
-    --card-foreground: 240 10% 3.9%;
+    --card-foreground: 140 5% 12%;
     --popover: 0 0% 100%;
-    --popover-foreground: 240 10% 3.9%;
-    --primary: 122 100% 35%;
-    --primary-foreground: 355.7 100% 97.3%;
-    --hard-primary: 122 45% 31%;
-    --secondary: 0 0% 0%;
-    --secondary-foreground: 0 0% 100%;
-    --muted: 240 4.8% 95.9%;
-    --muted-foreground: 240 3.8% 46.1%;
-    --accent: 240 4.8% 95.9%;
-    --accent-foreground: 240 5.9% 10%;
-    --destructive: 1 79% 60%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 240 5.9% 90%;
-    --input: 240 5.9% 90%;
-    --ring: 142.1 76.2% 36.3%;
-    --radius: 0.5rem;
+    --popover-foreground: 140 5% 12%;
+    --primary: 154 43% 18%;
+    --primary-foreground: 45 29% 97%;
+    --hard-primary: 154 44% 13%;
+    --primary-soft: 137 26% 94%;
+    --secondary: 43 22% 94%;
+    --secondary-foreground: 140 5% 12%;
+    --muted: 43 22% 94%;
+    --muted-foreground: 120 2% 35%;
+    --accent: 16 63% 43%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 74% 42%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 153 40% 30%;
+    --warning: 32 90% 37%;
+    --border: 45 14% 89%;
+    --input: 45 14% 89%;
+    --ring: 154 43% 18%;
+    --radius: 0.75rem;
   }
 }
 
@@ -41,9 +44,23 @@
     -webkit-appearance: none;
     margin: 0;
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
 }
 
 @layer utilities {
+  .tabular-price {
+    font-variant-numeric: tabular-nums;
+  }
   .text-hover {
     display: inline-block;
     position: relative;
@@ -70,7 +87,38 @@
   }
 
   .header-nav {
-    @apply inline-flex h-9 w-max items-center px-3 justify-center rounded-md text-sm font-medium disabled:pointer-events-none disabled:opacity-50 transition-colors hover:text-white data-[state=open]:text-white;
+    @apply inline-flex h-9 w-max items-center justify-center rounded-full px-3.5 text-sm font-medium text-foreground/80 transition-colors hover:bg-muted hover:text-primary data-[state=open]:text-primary disabled:pointer-events-none disabled:opacity-50;
+  }
+
+  .dual-range-input {
+    -webkit-appearance: none;
+    appearance: none;
+    background: transparent;
+    pointer-events: none;
+  }
+
+  .dual-range-input::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    pointer-events: auto;
+    height: 16px;
+    width: 16px;
+    border-radius: 9999px;
+    background: hsl(var(--primary));
+    border: 2px solid hsl(var(--card));
+    box-shadow: 0 1px 3px rgba(28, 31, 29, 0.25);
+    cursor: pointer;
+  }
+
+  .dual-range-input::-moz-range-thumb {
+    pointer-events: auto;
+    height: 16px;
+    width: 16px;
+    border-radius: 9999px;
+    background: hsl(var(--primary));
+    border: 2px solid hsl(var(--card));
+    box-shadow: 0 1px 3px rgba(28, 31, 29, 0.25);
+    cursor: pointer;
   }
 }
 

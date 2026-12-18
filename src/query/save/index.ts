@@ -4,7 +4,7 @@ import { getSavedProducts, removeSavedProduct } from '@/repositories/save';
 
 export const savedProductKey = () => ['saved-product'];
 
-export const useGetSavedProduct = (userId: number | undefined) => {
+export const useGetSavedProduct = (userId: string | undefined) => {
   const result = useQuery({
     queryKey: savedProductKey(),
     queryFn: () => getSavedProducts(),

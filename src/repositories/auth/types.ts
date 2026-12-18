@@ -10,16 +10,19 @@ export type SignInPayload = {
   password: string;
 };
 
+export type AuthUserSummary = {
+  id: string;
+  username: string;
+  fullName: string;
+  email: string;
+  image: string;
+  provider: string;
+};
+
 export type AuthResponse = {
   jwt: string;
-  user: {
-    id: number;
-    username: string;
-    fullName: string;
-    email: string;
-    image: string;
-    provider: string;
-  };
+  user: AuthUserSummary;
+  requiresEmailConfirmation?: boolean;
 };
 
 export type ForgotPasswordPayload = {
@@ -27,7 +30,7 @@ export type ForgotPasswordPayload = {
 };
 
 export type ResetPasswordPayload = {
-  code: string;
+  code?: string;
   password: string;
   passwordConfirmation: string;
 };
@@ -37,7 +40,7 @@ export type ForgotPasswordResponse = {
 };
 
 export type User = {
-  id: number;
+  id: string;
   username: string;
   email: string;
   confirmed: boolean;

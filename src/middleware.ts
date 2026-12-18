@@ -1,50 +1,65 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-import { ACCESS_TOKEN_KEY } from './lib/constants/storageKey';
+import { updateSession } from '@/lib/supabase/middleware';
+
+const LOGIN_PATHS = ['/login', '/register', '/forgot-password'];
+
+const PRIVATE_PATH_PREFIXES = [
+  '/account',
+  '/checkout',
+  '/wishlist',
+  '/shopping-cart',
+];
+
+function redirectWithCookies(
+  targetUrl: URL,
+  sourceResponse: NextResponse
+): NextResponse {
+  const redirectResponse = NextResponse.redirect(targetUrl);
+  sourceResponse.cookies.getAll().forEach((cookie) => {
+    redirectResponse.cookies.set(cookie);
+  });
+  return redirectResponse;
+}
 
 const middleware = async (request: NextRequest) => {
-  const loginPath = [
-    '/login',
-    '/register',
-    '/forgot-password',
-    '/reset-password',
-  ];
+  const { pathname } = request.nextUrl;
+  const { response, user } = await updateSession(request);
 
-  const privatePath = ['/account', '/checkout', '/wishlist', '/shopping-cart'];
-
-  const accessToken = request.cookies.get(ACCESS_TOKEN_KEY);
-
-  const nextAuthToken = request.cookies.get('next-auth.session-token');
-
-  if (request.nextUrl.pathname === '/account') {
-    return NextResponse.redirect(
-      new URL('/account/dashboard', request.nextUrl)
+  if (pathname === '/account') {
+    if (!user) {
+      return redirectWithCookies(new URL('/login', request.url), response);
+    }
+    return redirectWithCookies(
+      new URL('/account/dashboard', request.url),
+      response
     );
   }
 
-  if (loginPath.some((path) => path === request.nextUrl.pathname)) {
-    if (accessToken && nextAuthToken) {
-      return NextResponse.redirect(
-        new URL('/account/dashboard', request.nextUrl)
+  if (LOGIN_PATHS.some((path) => path === pathname)) {
+    if (user) {
+      return redirectWithCookies(
+        new URL('/account/dashboard', request.url),
+        response
       );
     }
-
-    return NextResponse.next();
+    return response;
   }
 
-  if (privatePath.some((path) => request.nextUrl.pathname.startsWith(path))) {
-    if (!accessToken && !nextAuthToken) {
-      return NextResponse.redirect(new URL('/login', request.nextUrl));
+  if (PRIVATE_PATH_PREFIXES.some((prefix) => pathname.startsWith(prefix))) {
+    if (!user) {
+      return redirectWithCookies(new URL('/login', request.url), response);
     }
-
-    return NextResponse.next();
+    return response;
   }
 
-  return NextResponse.next();
+  return response;
 };
 
 export const config = {
-  matcher: ['/((?!api|_next/static|_next/image|favicon.ico|.*\\..*).*)'],
+  matcher: [
+    '/((?!api|auth/callback|_next/static|_next/image|favicon.ico|.*\\..*).*)',
+  ],
 };
 
 export default middleware;

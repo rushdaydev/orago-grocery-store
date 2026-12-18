@@ -9,7 +9,7 @@ export type Ratings = {
     createdAt: string;
     users_permissions_user: {
       data: {
-        id: number;
+        id: string;
         attributes: {
           fullName: string;
         };

@@ -14,42 +14,45 @@ const ProductItem = ({ product }: ProductItemProps) => {
 
   return (
     <Link
-      role="button"
       href={`/shop/${categorySlug}/${product.attributes.slug}`}
-      className="flex  justify-between items-center gap-3 group"
+      className="group flex items-center justify-between gap-3 rounded-lg p-2 transition-colors hover:bg-muted/60"
     >
-      <div className="flex gap-3 items-center">
-        <Image
-          src={product.attributes.image.data[0].attributes.url}
-          alt={product.attributes.name}
-          width={50}
-          height={50}
-          className="rounded-md"
-        />
-        <div>
-          <h3 className="font-normal group-hover:text-hover">
+      <div className="flex items-center gap-3 min-w-0">
+        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-surface-subtle p-1">
+          <Image
+            src={product.attributes.image.data[0].attributes.url}
+            alt={product.attributes.name}
+            width={48}
+            height={48}
+            className="h-full w-full object-contain"
+          />
+        </div>
+        <div className="min-w-0">
+          <p className="truncate text-sm font-medium text-foreground group-hover:text-primary transition-colors">
             {product.attributes.name}
-          </h3>
+          </p>
           <RatingStats
             rating={product.attributes.averageRating}
             isHalfStar={true}
           />
         </div>
       </div>
-      <div className="hidden sm:flex flex-col-reverse items-center gap-1 ">
+      <div className="hidden sm:flex shrink-0 flex-col items-end">
         {product.attributes.sellingPrice && (
-          <h2 className="font-normal text-sm">
+          <span className="tabular-price text-sm font-semibold text-foreground">
             {formatCurrency(product.attributes.sellingPrice)}
-          </h2>
+          </span>
         )}
 
-        <h2
-          className={`font-normal text-sm  ${
-            product.attributes.sellingPrice && 'line-through text-gray-400'
+        <span
+          className={`tabular-price text-xs ${
+            product.attributes.sellingPrice
+              ? 'line-through text-muted-foreground'
+              : 'font-semibold text-sm text-foreground'
           }`}
         >
           {formatCurrency(product.attributes.mrp)}
-        </h2>
+        </span>
       </div>
     </Link>
   );

@@ -1,14 +1,11 @@
-import { useSession } from 'next-auth/react';
-
 import { Link } from '@/components/parts/Link';
 import { navigationAccountLink } from '@/components/parts/Navbar/AccountSidebar/AccountSidebar';
 import UserAvatar from '@/components/parts/UserAvatar';
 import { SheetClose } from '@/components/ui/sheet';
+import { useAuth } from '@/context/useAuth';
 
 const UserMenu = () => {
-  const { data } = useSession();
-
-  const { user } = data || {};
+  const { user } = useAuth();
 
   if (!user) return null;
 

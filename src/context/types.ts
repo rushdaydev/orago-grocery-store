@@ -22,5 +22,12 @@ export type FilterType = {
     averageRating?: {
       $gte: number;
     };
+    type?: {
+      $eq?: string;
+    };
+    sellingPrice?: {
+      $gte?: number;
+      $lte?: number;
+    };
   };
 };
