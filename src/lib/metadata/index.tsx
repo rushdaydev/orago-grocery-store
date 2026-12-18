@@ -31,7 +31,7 @@ const generateMetadata = (
       siteName: app.name,
       images: metadata?.openGraph?.images ?? [
         {
-          url: '/public/images/og-image.avif',
+          url: '/images/og-image.jpg',
           width: 1200,
           height: 630,
         },
